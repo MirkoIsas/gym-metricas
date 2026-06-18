@@ -1,0 +1,138 @@
+import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
+import { loadState, saveState, defaultState } from '../lib/storage.js'
+import { isSetDone } from '../lib/calc.js'
+
+const AppContext = createContext(null)
+
+const emptySet = () => ({ weight: '', reps: '', rpe: '' })
+
+function ensureSession(logs, date, dayId) {
+  const existing = logs[date]
+  if (existing) return { ...existing, dayId: existing.dayId || dayId }
+  return { dayId, status: 'Entreno', notes: '', sets: {} }
+}
+
+function uid() {
+  return `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
+}
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'SET_SET': {
+      const { date, dayId, entryId, index, field, value } = action
+      const session = ensureSession(state.logs, date, dayId)
+      const sets = { ...session.sets }
+      const arr = (sets[entryId] || []).map((s) => ({ ...s }))
+      while (arr.length <= index) arr.push(emptySet())
+      arr[index] = { ...arr[index], [field]: value }
+      sets[entryId] = arr
+      return { ...state, logs: { ...state.logs, [date]: { ...session, sets } } }
+    }
+    case 'ADD_SET_ROW': {
+      const { date, dayId, entryId } = action
+      const session = ensureSession(state.logs, date, dayId)
+      const sets = { ...session.sets }
+      const arr = (sets[entryId] || []).map((s) => ({ ...s }))
+      arr.push(emptySet())
+      sets[entryId] = arr
+      return { ...state, logs: { ...state.logs, [date]: { ...session, sets } } }
+    }
+    case 'REMOVE_SET_ROW': {
+      const { date, dayId, entryId, index } = action
+      const session = ensureSession(state.logs, date, dayId)
+      const sets = { ...session.sets }
+      const arr = (sets[entryId] || []).filter((_, i) => i !== index)
+      sets[entryId] = arr
+      return { ...state, logs: { ...state.logs, [date]: { ...session, sets } } }
+    }
+    case 'SET_STATUS': {
+      const { date, dayId, status } = action
+      const session = ensureSession(state.logs, date, dayId)
+      return { ...state, logs: { ...state.logs, [date]: { ...session, status } } }
+    }
+    case 'SET_NOTES': {
+      const { date, dayId, notes } = action
+      const session = ensureSession(state.logs, date, dayId)
+      return { ...state, logs: { ...state.logs, [date]: { ...session, notes } } }
+    }
+    case 'APPLY_AUTOFILL': {
+      const { date, dayId, sets: incoming } = action
+      const session = ensureSession(state.logs, date, dayId)
+      const sets = { ...session.sets }
+      for (const [entryId, arr] of Object.entries(incoming)) {
+        const cur = sets[entryId] || []
+        const hasData = cur.some(isSetDone)
+        if (!hasData) sets[entryId] = arr.map((s) => ({ ...s }))
+      }
+      return { ...state, logs: { ...state.logs, [date]: { ...session, sets } } }
+    }
+    case 'CLEAR_SESSION': {
+      const { date } = action
+      const logs = { ...state.logs }
+      delete logs[date]
+      return { ...state, logs }
+    }
+    case 'ADD_MEASUREMENT': {
+      const m = { id: uid(), ...action.measurement }
+      const measurements = [...state.measurements.filter((x) => x.date !== m.date), m]
+      return { ...state, measurements }
+    }
+    case 'UPDATE_MEASUREMENT': {
+      const measurements = state.measurements.map((m) =>
+        m.id === action.id ? { ...m, ...action.patch } : m
+      )
+      return { ...state, measurements }
+    }
+    case 'DELETE_MEASUREMENT': {
+      return { ...state, measurements: state.measurements.filter((m) => m.id !== action.id) }
+    }
+    case 'SET_GOAL': {
+      return { ...state, goals: { ...state.goals, ...action.patch } }
+    }
+    case 'SET_SWAP': {
+      return { ...state, swaps: { ...state.swaps, [action.entryId]: { name: action.name } } }
+    }
+    case 'RESET_SWAP': {
+      const swaps = { ...state.swaps }
+      delete swaps[action.entryId]
+      return { ...state, swaps }
+    }
+    case 'SET_SETTINGS': {
+      return { ...state, settings: { ...state.settings, ...action.patch } }
+    }
+    case 'IMPORT_DATA': {
+      return { ...action.state }
+    }
+    case 'RESET_ALL': {
+      return defaultState()
+    }
+    default:
+      return state
+  }
+}
+
+export function AppProvider({ children }) {
+  const [state, dispatch] = useReducer(reducer, null, loadState)
+
+  // Persistencia
+  useEffect(() => {
+    saveState(state)
+  }, [state])
+
+  // Tema (auto sigue el SO; manual fuerza data-theme)
+  useEffect(() => {
+    const el = document.documentElement
+    const t = state.settings.theme
+    if (t === 'auto') el.removeAttribute('data-theme')
+    else el.setAttribute('data-theme', t)
+  }, [state.settings.theme])
+
+  const value = useMemo(() => ({ state, dispatch }), [state])
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext)
+  if (!ctx) throw new Error('useApp debe usarse dentro de <AppProvider>')
+  return ctx
+}

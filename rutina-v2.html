@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F4F3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rutina · Hipertrofia, Postura &amp; Pádel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#F4F3F0;
+  --surface:#FFFFFF;
+  --ink:#17181B;
+  --muted:#71727A;
+  --faint:#A2A3AA;
+  --line:#E7E5E0;
+  --line-soft:#EEEDE9;
+  --accent:#355C7D;
+  --accent-soft:rgba(53,92,125,.10);
+  --shadow:0 1px 2px rgba(20,20,25,.04), 0 8px 24px -16px rgba(20,20,25,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0E0F12;
+    --surface:#16171B;
+    --ink:#ECEDEF;
+    --muted:#92939B;
+    --faint:#62636B;
+    --line:#26272D;
+    --line-soft:#1E1F24;
+    --accent:#7FA8C6;
+    --accent-soft:rgba(127,168,198,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+  }
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:16px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+}
+.mono{font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;}
+
+/* ---------- Sticky day nav ---------- */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter:saturate(140%) blur(14px);
+  backdrop-filter:saturate(140%) blur(14px);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+}
+.tabs{
+  display:flex;
+  gap:4px;
+  padding:9px 14px;
+  padding-left:max(14px, env(safe-area-inset-left));
+  padding-right:max(14px, env(safe-area-inset-right));
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  flex:1 0 auto;
+  min-width:56px;
+  text-align:center;
+  padding:7px 4px 6px;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  border-radius:9px;
+  cursor:pointer;
+  transition:color .2s, background .2s;
+  -webkit-tap-highlight-color:transparent;
+  line-height:1.25;
+}
+.tab small{
+  display:block;
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:.04em;
+  color:var(--faint);
+  margin-top:1px;
+}
+.tab.active{background:var(--ink);color:var(--paper);}
+.tab.active small{color:color-mix(in srgb, var(--paper) 70%, transparent);}
+.tab.rest{opacity:.55;}
+.tab.active.rest{opacity:1;}
+
+/* ---------- Layout ---------- */
+.wrap{
+  max-width:520px;
+  margin:0 auto;
+  padding:0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right));
+}
+
+/* ---------- Header ---------- */
+header{padding:26px 0 18px;}
+.eyebrow{
+  font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 10px;
+}
+h1{font-size:27px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;}
+.tagline{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0;}
+.chip{
+  font-size:11.5px;color:var(--muted);padding:4px 10px;
+  border:1px solid var(--line);border-radius:100px;background:var(--surface);white-space:nowrap;
+}
+
+/* ---------- Rules (collapsible) ---------- */
+.rules{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  margin:0 0 26px;box-shadow:var(--shadow);overflow:hidden;
+}
+.rules summary{
+  list-style:none;cursor:pointer;padding:15px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  -webkit-tap-highlight-color:transparent;
+}
+.rules summary::-webkit-details-marker{display:none;}
+.rules summary .arrow{transition:transform .25s;color:var(--faint);font-size:13px;}
+.rules[open] summary .arrow{transform:rotate(180deg);}
+.rules-body{padding:0 18px 6px;}
+.rule{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line-soft);}
+.rule-key{flex:0 0 76px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--accent);padding-top:1px;}
+.rule-val{font-size:13.5px;color:var(--ink);line-height:1.4;}
+.rule-val b{font-weight:600;}
+
+/* ---------- Day panels ---------- */
+.day{display:none;animation:fade .35s ease both;}
+.day.active{display:block;}
+@media (prefers-reduced-motion: reduce){.day{animation:none;}}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.day-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:4px;}
+.day-num{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;}
+.day-day{font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.04em;text-transform:uppercase;}
+.day-focus{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:2px 0 0;}
+.rule-divider{height:1px;background:var(--line);margin:16px 0;}
+
+/* ---------- Warmup / cooldown ---------- */
+.aux{
+  display:flex;gap:11px;padding:11px 14px;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;margin-bottom:14px;align-items:flex-start;
+}
+.aux-tag{
+  flex:0 0 auto;font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:6px;margin-top:1px;
+}
+.aux-text{font-size:12.5px;color:var(--muted);line-height:1.4;}
+
+/* ---------- Exercise list ---------- */
+.exs{list-style:none;margin:0;padding:0;}
+.ex{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:15px 16px 14px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+.ex-top{display:flex;gap:11px;align-items:baseline;}
+.ex-i{
+  flex:0 0 auto;font-size:12px;font-weight:600;color:var(--faint);
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;padding-top:2px;min-width:18px;
+}
+.ex-name{font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0;flex:1;}
+.tag{
+  display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:6px;margin:8px 0 0 29px;
+}
+/* data strip — 2 celdas */
+.stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:13px 0 0 0;
+  background:var(--line-soft);border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;
+}
+.stat{background:var(--surface);padding:9px 6px 8px;text-align:center;}
+.stat-v{font-size:17px;font-weight:500;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums;}
+.stat-l{font-size:8.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:5px;}
+.cue{
+  font-size:12.5px;color:var(--muted);margin:11px 0 0;
+  padding-left:11px;border-left:2px solid var(--line);line-height:1.4;
+}
+
+/* superset */
+.ex.superset{border-color:var(--accent);border-style:dashed;}
+.ss-head{display:flex;gap:11px;align-items:baseline;flex-wrap:wrap;}
+.ss-label{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:9px 0 0 29px;}
+.ss-rounds{font-family:'IBM Plex Mono',monospace;margin:9px 0 0 8px;font-size:9.5px;color:var(--muted);letter-spacing:.02em;}
+.ss-moves{margin:11px 0 0;padding:0;list-style:none;}
+.ss-move{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft);}
+.ss-move:first-child{border-top:none;}
+.ss-move-n{font-size:13.5px;font-weight:500;}
+.ss-move-r{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ss-note{font-size:11.5px;color:var(--muted);margin:10px 0 0;padding-left:11px;border-left:2px solid var(--line);line-height:1.4;}
+
+/* cardio block */
+.cardio{background:var(--ink);color:var(--paper);border-radius:14px;padding:15px 16px;margin-top:10px;}
+.cardio-tag{font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb, var(--paper) 60%, transparent);margin:0 0 7px;}
+.cardio-title{font-size:15px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em;}
+.cardio-meta{display:flex;flex-wrap:wrap;gap:6px;}
+.cardio-meta span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.01em;padding:3px 9px;border:1px solid color-mix(in srgb, var(--paper) 22%, transparent);border-radius:100px;color:color-mix(in srgb, var(--paper) 88%, transparent);}
+
+/* rest day */
+.restday{text-align:center;padding:44px 22px;border:1px dashed var(--line);border-radius:16px;background:var(--surface);}
+.restday .day-num{display:block;margin-bottom:8px;}
+.restday h2{font-size:22px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em;}
+.restday p{font-size:13px;color:var(--muted);margin:0;}
+.restday .pill{display:inline-block;margin-top:16px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:7px 16px;border-radius:100px;}
+
+footer{text-align:center;font-size:11px;color:var(--faint);padding:18px 0 4px;letter-spacing:.04em;}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="tabs" id="tabs">
+    <button class="tab" data-target="d1">Lun<small>Torso</small></button>
+    <button class="tab" data-target="d2">Mar<small>Posterior</small></button>
+    <button class="tab" data-target="d3">Mié<small>Brazos</small></button>
+    <button class="tab rest" data-target="d4">Jue<small>Pádel</small></button>
+    <button class="tab" data-target="d5">Vie<small>Piernas</small></button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Plan de hipertrofia</p>
+    <h1>Volumen, postura<br>y pádel.</h1>
+    <div class="tagline">
+      <span class="chip">Frecuencia 3 · hombros</span>
+      <span class="chip">Énfasis espalda alta</span>
+      <span class="chip">4 días + pádel</span>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>Reglas de oro <span class="arrow">▾</span></summary>
+    <div class="rules-body">
+      <div class="rule">
+        <div class="rule-key">Intensidad</div>
+        <div class="rule-val">Primeras series, guardá <b>1–2 reps</b>. La última de cada ejercicio, al <b>fallo absoluto</b>.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-key">Postura</div>
+        <div class="rule-val">Controlá la bajada en los remos y <b>deprimí los omóplatos</b> hacia abajo y atrás para abrir la postura.</div>
+      </div>
+      <div class="rule">
+        <div class="rule-key">Descansos</div>
+        <div class="rule-val"><b>2–2.5 min</b> en ejercicios grandes, <b>1.5 min</b> en los chicos.</div>
+      </div>
+    </div>
+  </details>
+
+  <!-- ===== DÍA 1 · LUNES ===== -->
+  <section class="day" id="d1">
+    <div class="day-head"><span class="day-num">Día 1</span><span class="day-day">Lunes</span></div>
+    <h2 class="day-focus">Torso · V-Shape &amp; pecho superior</h2>
+    <div class="rule-divider"></div>
+
+    <div class="aux">
+      <span class="aux-tag">Movilidad</span>
+      <span class="aux-text">5 min — rotaciones de hombro con banda (2×10).</span>
+    </div>
+
+    <ul class="exs">
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">01</span><h3 class="ex-name">Vuelos laterales en polea (altura cadera)</h3></div>
+        <span class="tag">Estímulo hombro · 1</span>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Controlá bien la bajada.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">02</span><h3 class="ex-name">Dorsalera (lat pulldown) neutro o prono abierto</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">10–12</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Estirá al máximo arriba.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">03</span><h3 class="ex-name">Press inclinado en máquina Smith</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">8–10</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">04</span><h3 class="ex-name">Pullover en polea alta con barra</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Sentí la apertura en las axilas.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">05</span><h3 class="ex-name">Pec deck</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="aux" style="margin-top:14px;">
+      <span class="aux-tag">Elongación</span>
+      <span class="aux-text">5 min — estiramiento de pecho en pared (30s) + colgarse de la barra de dominadas (2×30s).</span>
+    </div>
+  </section>
+
+  <!-- ===== DÍA 2 · MARTES ===== -->
+  <section class="day" id="d2">
+    <div class="day-head"><span class="day-num">Día 2</span><span class="day-day">Martes</span></div>
+    <h2 class="day-focus">Cadena posterior · gemelos &amp; core</h2>
+    <div class="rule-divider"></div>
+
+    <div class="aux">
+      <span class="aux-tag">Movilidad</span>
+      <span class="aux-text">5 min — rotaciones de cadera (2×10) + bisagra de cadera libre (2×12).</span>
+    </div>
+
+    <ul class="exs">
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">01</span><h3 class="ex-name">Peso muerto rumano con mancuernas</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">10</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Cadera bien atrás, espalda recta.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">02</span><h3 class="ex-name">Camilla de femorales (tumbado)</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">03</span><h3 class="ex-name">Hiperextensiones en banco romano</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Foco en glúteos y lumbares.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">04</span><h3 class="ex-name">Gemelos sentado en máquina</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Pausa de 1s abajo, estirando el talón.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">05</span><h3 class="ex-name">Plancha abdominal (plank)</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">45–60s</div><div class="stat-l">Tiempo</div></div>
+        </div>
+        <p class="cue">Apretando abdomen y glúteos.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">06</span><h3 class="ex-name">Pallof press en polea regulable</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12/lado</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="aux" style="margin-top:14px;">
+      <span class="aux-tag">Elongación</span>
+      <span class="aux-text">5 min — isquiotibiales sentado tocando puntas (45s) + flexores de cadera, zancada del caballero (30s × lado).</span>
+    </div>
+  </section>
+
+  <!-- ===== DÍA 3 · MIÉRCOLES ===== -->
+  <section class="day" id="d3">
+    <div class="day-head"><span class="day-num">Día 3</span><span class="day-day">Miércoles</span></div>
+    <h2 class="day-focus">Densidad · brazos &amp; antebrazos</h2>
+    <div class="rule-divider"></div>
+
+    <div class="aux">
+      <span class="aux-tag">Movilidad</span>
+      <span class="aux-text">5 min — misma movilidad de hombro y torso del lunes.</span>
+    </div>
+
+    <ul class="exs">
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">01</span><h3 class="ex-name">Vuelos laterales en polea (altura cadera)</h3></div>
+        <span class="tag">Estímulo hombro · 2</span>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Movimiento controlado.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">02</span><h3 class="ex-name">Máquina de remo (agarre neutro)</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">10</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Juntá los omóplatos atrás con fuerza.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">03</span><h3 class="ex-name">Peck deck (mariposa)</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">10–12</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Frená un segundo atrás, en el máximo estiramiento.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">04</span><h3 class="ex-name">Posteriores en peck deck</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Soga a la frente, abriendo las manos.</p>
+      </li>
+      <li class="ex superset">
+        <div class="ss-head"><span class="ex-i">05</span><span class="ss-label">Superserie de brazos</span><span class="ss-rounds">3 vueltas</span></div>
+        <ul class="ss-moves">
+          <li class="ss-move"><span class="ss-move-n">Curl de bíceps inclinado con mancuernas</span><span class="ss-move-r">× 12</span></li>
+          <li class="ss-move"><span class="ss-move-n">Press francés en polea</span><span class="ss-move-r">× 12</span></li>
+        </ul>
+        <p class="ss-note">Uno tras otro, descansás 2 min y repetís hasta completar las 3 vueltas.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">06</span><h3 class="ex-name">Curl martillo con mancuernas</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Grosor de brazo.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">07</span><h3 class="ex-name">Curl de antebrazo supinado en polea baja</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">15</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="aux" style="margin-top:14px;">
+      <span class="aux-tag">Elongación</span>
+      <span class="aux-text">5 min — antebrazos y bíceps contra la pared + estiramiento de espalda alta.</span>
+    </div>
+  </section>
+
+  <!-- ===== DÍA 4 · JUEVES · DESCANSO ===== -->
+  <section class="day" id="d4">
+    <div class="restday">
+      <span class="day-num">Día 4 · Jueves</span>
+      <h2>Descanso total de fierros</h2>
+      <p>Sin trabajo de fuerza. Recuperación activa.</p>
+      <span class="pill">Tu día de pádel</span>
+    </div>
+  </section>
+
+  <!-- ===== DÍA 5 · VIERNES ===== -->
+  <section class="day" id="d5">
+    <div class="day-head"><span class="day-num">Día 4</span><span class="day-day">Viernes</span></div>
+    <h2 class="day-focus">Cuádriceps · hombro posterior &amp; core</h2>
+    <div class="rule-divider"></div>
+
+    <div class="aux">
+      <span class="aux-tag">Movilidad</span>
+      <span class="aux-text">5 min — rotaciones de cadera sentado (2×10 × lado) + sostén en sentadilla profunda abajo, agarrado de una columna (1 min).</span>
+    </div>
+
+    <ul class="exs">
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">01</span><h3 class="ex-name">Vuelos laterales en polea (altura cadera)</h3></div>
+        <span class="tag">Estímulo hombro · 3</span>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Acá dalo todo: al fallo total.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">02</span><h3 class="ex-name">Prensa de piernas</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">10–12</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Bajá profundo y controlado para ganar movilidad.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">03</span><h3 class="ex-name">Posteriores en peck deck</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">04</span><h3 class="ex-name">Sillón de cuádriceps (extensiones)</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+        <p class="cue">Al fallo metabólico, que queme.</p>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">05</span><h3 class="ex-name">Gemelos en prensa o hack</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">4</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">12–15</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+      <li class="ex">
+        <div class="ex-top"><span class="ex-i">06</span><h3 class="ex-name">Rueda abdominal o plancha</h3></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v mono">3</div><div class="stat-l">Series</div></div>
+          <div class="stat"><div class="stat-v mono">10</div><div class="stat-l">Reps</div></div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="cardio">
+      <p class="cardio-tag">Cardio obligatorio · único de la semana</p>
+      <p class="cardio-title">Caminata en cinta inclinada — no corras</p>
+      <div class="cardio-meta">
+        <span>20 min</span>
+        <span>Inclinación 2–5%</span>
+        <span>4.5–5.5 km/h</span>
+      </div>
+    </div>
+
+    <div class="aux" style="margin-top:14px;">
+      <span class="aux-tag">Elongación</span>
+      <span class="aux-text">5 min — cuádriceps parado (30s × lado) + pose de la paloma para glúteos e ingle (45s × lado). Clave para soltar las piernas de cara al finde.</span>
+    </div>
+  </section>
+
+  <footer>Rutina personal · revisar técnica antes que peso.</footer>
+
+</div>
+
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  function show(id){
+    document.querySelectorAll('.day').forEach(function(d){ d.classList.toggle('active', d.id === id); });
+    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.target === id); });
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){ show(tab.dataset.target); });
+  });
+
+  // Abre automáticamente el día de hoy (lun–vie); fin de semana → Lunes
+  var map = {1:'d1', 2:'d2', 3:'d3', 4:'d4', 5:'d5'};
+  show(map[new Date().getDay()] || 'd1');
+})();
+</script>
+
+</body>
+</html>
