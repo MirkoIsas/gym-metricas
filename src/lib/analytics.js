@@ -27,6 +27,24 @@ export const ENTRY_INDEX = (() => {
 
 export const KEY_ENTRIES = allEntries().filter((e) => e.key)
 
+/** Indice combinado: ejercicios fijos + custom (para que su volumen cuente). */
+export function buildEntryIndex(customExercises = {}) {
+  const map = new Map(ENTRY_INDEX)
+  for (const list of Object.values(customExercises)) {
+    for (const c of list || []) map.set(c.id, c)
+  }
+  return map
+}
+
+/** Ejercicios custom aplanados (para selects de analitica). */
+export function customEntries(customExercises = {}) {
+  const out = []
+  for (const [dayId, list] of Object.entries(customExercises)) {
+    for (const c of list || []) out.push({ ...c, dayId })
+  }
+  return out
+}
+
 /** Sesiones como array ordenado ascendente por fecha. */
 export function sessionList(logs) {
   return Object.entries(logs)
@@ -52,12 +70,12 @@ function withinRange(date, days) {
 }
 
 /** Distribucion de volumen por grupo muscular en un rango (dias o null=todo). */
-export function muscleVolume(logs, days = null) {
+export function muscleVolume(logs, days = null, index = ENTRY_INDEX) {
   const totals = {}
   for (const [date, s] of Object.entries(logs)) {
     if (!s.sets || !withinRange(date, days)) continue
     for (const [entryId, sets] of Object.entries(s.sets)) {
-      const meta = ENTRY_INDEX.get(entryId)
+      const meta = index.get(entryId)
       if (!meta) continue
       const vol = exerciseVolume(sets)
       if (vol <= 0) continue

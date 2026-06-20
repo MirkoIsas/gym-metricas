@@ -16,6 +16,8 @@ analítica de progreso. **100 % local** (todo en `localStorage`), instalable y o
 - **Autocompletado** inteligente con la sesión de la semana anterior.
 - **Timer de descanso** flotante, configurable según ejercicio grande/chico.
 - **Swap** de ejercicios manteniendo la continuidad estadística del grupo muscular.
+- **Agregar ejercicios** propios a cualquier día (con su grupo muscular) para sumar volumen — su carga cuenta en la analítica.
+- **Reordenar** los ejercicios del día (modo "Reordenar" con flechas).
 - **Notas de sesión** y **estado diario** (Entreno / Cardio / Rest).
 
 **Mediciones & progresión**

@@ -100,6 +100,30 @@ function reducer(state, action) {
     case 'SET_SETTINGS': {
       return { ...state, settings: { ...state.settings, ...action.patch } }
     }
+    case 'ADD_CUSTOM_EXERCISE': {
+      const { dayId, exercise } = action
+      const id = `cu_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`
+      const ex = { id, custom: true, kind: 'single', ...exercise }
+      const list = [...(state.customExercises[dayId] || []), ex]
+      const order = state.order[dayId] ? [...state.order[dayId], id] : state.order[dayId]
+      return {
+        ...state,
+        customExercises: { ...state.customExercises, [dayId]: list },
+        order: order ? { ...state.order, [dayId]: order } : state.order,
+      }
+    }
+    case 'DELETE_CUSTOM_EXERCISE': {
+      const { dayId, id } = action
+      const list = (state.customExercises[dayId] || []).filter((e) => e.id !== id)
+      const customExercises = { ...state.customExercises, [dayId]: list }
+      const order = state.order[dayId]
+        ? { ...state.order, [dayId]: state.order[dayId].filter((x) => x !== id) }
+        : state.order
+      return { ...state, customExercises, order }
+    }
+    case 'SET_ORDER': {
+      return { ...state, order: { ...state.order, [action.dayId]: action.ids } }
+    }
     case 'IMPORT_DATA': {
       return { ...action.state }
     }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Repeat, Timer } from 'lucide-react'
+import { ChevronDown, ChevronUp, Repeat, Timer, Trash2 } from 'lucide-react'
 import { useApp } from '../store/AppContext.jsx'
 import { useTimer } from '../store/TimerContext.jsx'
 import SetLogger from './SetLogger.jsx'
@@ -53,14 +53,51 @@ function SwapButton({ onClick, active }) {
   )
 }
 
-export default function ExerciseCard({ date, dayId, exercise, index }) {
-  if (exercise.kind === 'superset') {
-    return <SupersetCard date={date} dayId={dayId} exercise={exercise} index={index} />
-  }
-  return <SingleCard date={date} dayId={dayId} exercise={exercise} index={index} />
+function ReorderBar({ isFirst, isLast, isCustom, onUp, onDown, onDelete }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-line-soft bg-paper px-2 py-1.5">
+      <div className="flex items-center gap-1">
+        <button
+          onClick={onUp}
+          disabled={isFirst}
+          className="grid h-8 w-8 place-items-center rounded-md border border-line text-muted disabled:opacity-30 active:scale-95"
+          aria-label="Subir"
+        >
+          <ChevronUp size={16} />
+        </button>
+        <button
+          onClick={onDown}
+          disabled={isLast}
+          className="grid h-8 w-8 place-items-center rounded-md border border-line text-muted disabled:opacity-30 active:scale-95"
+          aria-label="Bajar"
+        >
+          <ChevronDown size={16} />
+        </button>
+        <span className="ml-1 text-[10px] font-semibold uppercase tracking-[.08em] text-faint">
+          Mover
+        </span>
+      </div>
+      {isCustom && (
+        <button
+          onClick={onDelete}
+          className="flex items-center gap-1 rounded-md border border-line px-2 py-1.5 text-[11px] font-semibold text-muted active:scale-95"
+          aria-label="Eliminar ejercicio"
+        >
+          <Trash2 size={13} /> Quitar
+        </button>
+      )}
+    </div>
+  )
 }
 
-function SingleCard({ date, dayId, exercise, index }) {
+export default function ExerciseCard({ date, dayId, exercise, index, controls }) {
+  if (exercise.kind === 'superset') {
+    return <SupersetCard date={date} dayId={dayId} exercise={exercise} index={index} controls={controls} />
+  }
+  return <SingleCard date={date} dayId={dayId} exercise={exercise} index={index} controls={controls} />
+}
+
+function SingleCard({ date, dayId, exercise, index, controls }) {
   const onRest = useRest()
   const swap = useSwapName(exercise.id, exercise.name)
   const [modal, setModal] = useState(false)
@@ -68,6 +105,7 @@ function SingleCard({ date, dayId, exercise, index }) {
 
   return (
     <li className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+      {controls?.reordering && <ReorderBar {...controls} isCustom={exercise.custom} />}
       <div className="flex items-baseline gap-3">
         <span className="mono min-w-[18px] pt-0.5 text-[12px] font-semibold tabnums text-faint">
           {String(index).padStart(2, '0')}
@@ -79,6 +117,7 @@ function SingleCard({ date, dayId, exercise, index }) {
 
       <div className="ml-[29px] mt-2 flex flex-wrap items-center gap-2">
         {exercise.tag && <Tag>{exercise.tag}</Tag>}
+        {exercise.custom && <Tag>Agregado</Tag>}
         {swap.isSwapped && <Tag tone="muted">Modificado</Tag>}
       </div>
 
@@ -114,10 +153,11 @@ function SingleCard({ date, dayId, exercise, index }) {
   )
 }
 
-function SupersetCard({ date, dayId, exercise, index }) {
+function SupersetCard({ date, dayId, exercise, index, controls }) {
   const onRest = useRest()
   return (
     <li className="rounded-2xl border border-dashed border-accent bg-surface p-4 shadow-card">
+      {controls?.reordering && <ReorderBar {...controls} isCustom={false} />}
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="mono min-w-[18px] text-[12px] font-semibold tabnums text-faint">
           {String(index).padStart(2, '0')}

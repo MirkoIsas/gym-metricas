@@ -402,6 +402,25 @@ export function allEntries() {
   return out
 }
 
+// Bloques de un dia (ejercicios fijos + custom) aplicando el orden guardado.
+// `custom` = array de ejercicios personalizados de ese dia; `order` = lista de ids.
+export function dayBlocks(day, custom = [], order = null) {
+  const customBlocks = custom.map((c) => ({ kind: 'single', custom: true, ...c }))
+  const all = [...day.exercises, ...customBlocks]
+  if (!order || !order.length) return all
+  const byId = new Map(all.map((b) => [b.id, b]))
+  const ordered = []
+  for (const id of order) {
+    if (byId.has(id)) {
+      ordered.push(byId.get(id))
+      byId.delete(id)
+    }
+  }
+  // Los bloques nuevos (aun no ordenados) van al final, en su orden natural.
+  for (const b of all) if (byId.has(b.id)) ordered.push(b)
+  return ordered
+}
+
 // Catalogo de ejercicios para el "swap" (nombre + grupo), unico por nombre.
 export function exerciseCatalog() {
   const map = new Map()

@@ -1,11 +1,21 @@
 import { useMemo, useState } from 'react'
-import { Activity, Bed, ChevronLeft, ChevronRight, Dumbbell, Sparkles } from 'lucide-react'
-import { DAYS, DAY_BY_ID, RULES, WEEKDAY_MAP } from '../data/routine.js'
+import {
+  Activity,
+  ArrowUpDown,
+  Bed,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  Plus,
+  Sparkles,
+} from 'lucide-react'
+import { DAYS, DAY_BY_ID, MUSCLES, RULES, WEEKDAY_MAP, dayBlocks } from '../data/routine.js'
 import { useApp } from '../store/AppContext.jsx'
 import { previousSession } from '../lib/analytics.js'
 import { addDays, prettyDate, todayISO, weekdayName } from '../lib/calc.js'
 import ExerciseCard from '../components/ExerciseCard.jsx'
-import { Segmented } from '../components/ui.jsx'
+import { Field, Segmented } from '../components/ui.jsx'
 
 const STATUS_OPTS = [
   { value: 'Entreno', label: 'Entreno', icon: <Dumbbell size={14} /> },
@@ -200,6 +210,21 @@ function Aux({ tag, text }) {
 }
 
 function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
+  const { state, dispatch } = useApp()
+  const [reordering, setReordering] = useState(false)
+  const custom = state.customExercises[dayId] || []
+  const order = state.order[dayId]
+  const blocks = useMemo(() => dayBlocks(day, custom, order), [day, custom, order])
+
+  const move = (id, dir) => {
+    const ids = blocks.map((b) => b.id)
+    const i = ids.indexOf(id)
+    const j = i + dir
+    if (j < 0 || j >= ids.length) return
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    dispatch({ type: 'SET_ORDER', dayId, ids })
+  }
+
   return (
     <section className="animate-fade">
       <div className="mb-1 flex items-baseline justify-between gap-3">
@@ -213,7 +238,7 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
       <h2 className="text-[20px] font-bold leading-tight tracking-[-.01em]">{day.focus}</h2>
       <div className="my-4 h-px bg-line" />
 
-      {hasPrev && (
+      {hasPrev && !reordering && (
         <button
           onClick={onAutofill}
           className="mb-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-accent bg-accent-soft py-2.5 text-[12.5px] font-semibold text-accent active:scale-[.99]"
@@ -223,15 +248,52 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
         </button>
       )}
 
-      {day.mobility && <Aux tag="Movilidad" text={day.mobility} />}
+      {day.mobility && !reordering && <Aux tag="Movilidad" text={day.mobility} />}
+
+      <div className="mb-2.5 flex items-center justify-between">
+        <span className="text-[11px] font-semibold uppercase tracking-[.1em] text-faint">
+          {blocks.length} ejercicios
+        </span>
+        <button
+          onClick={() => setReordering((r) => !r)}
+          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold active:scale-95 ${
+            reordering ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
+          }`}
+        >
+          {reordering ? <Check size={14} /> : <ArrowUpDown size={14} />}
+          {reordering ? 'Listo' : 'Reordenar'}
+        </button>
+      </div>
 
       <ul className="space-y-2.5">
-        {day.exercises.map((ex, i) => (
-          <ExerciseCard key={ex.id} date={date} dayId={dayId} exercise={ex} index={i + 1} />
+        {blocks.map((ex, i) => (
+          <ExerciseCard
+            key={ex.id}
+            date={date}
+            dayId={dayId}
+            exercise={ex}
+            index={i + 1}
+            controls={
+              reordering
+                ? {
+                    reordering: true,
+                    isFirst: i === 0,
+                    isLast: i === blocks.length - 1,
+                    onUp: () => move(ex.id, -1),
+                    onDown: () => move(ex.id, +1),
+                    onDelete: () => dispatch({ type: 'DELETE_CUSTOM_EXERCISE', dayId, id: ex.id }),
+                  }
+                : undefined
+            }
+          />
         ))}
       </ul>
 
-      {day.cardio && (
+      {!reordering && (
+        <AddExercise onAdd={(ex) => dispatch({ type: 'ADD_CUSTOM_EXERCISE', dayId, exercise: ex })} />
+      )}
+
+      {day.cardio && !reordering && (
         <div className="mt-3 rounded-2xl bg-ink p-4 text-paper">
           <p className="on-ink-soft mb-1.5 text-[9.5px] font-semibold uppercase tracking-[.1em]">
             {day.cardio.tag}
@@ -250,12 +312,116 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
         </div>
       )}
 
-      {day.stretch && (
+      {day.stretch && !reordering && (
         <div className="mt-3.5">
           <Aux tag="Elongación" text={day.stretch} />
         </div>
       )}
     </section>
+  )
+}
+
+const SIZE_OPTS = [
+  { value: 'small', label: 'Chico · 1.5m' },
+  { value: 'big', label: 'Grande · 2–2.5m' },
+]
+
+function AddExercise({ onAdd }) {
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState({ name: '', muscle: 'hombros', series: '3', reps: '12', size: 'small' })
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+
+  const save = () => {
+    const name = form.name.trim()
+    if (!name) return
+    onAdd({
+      name,
+      muscle: form.muscle,
+      series: Math.max(1, parseInt(form.series, 10) || 3),
+      reps: form.reps.trim() || '12',
+      size: form.size,
+    })
+    setForm({ name: '', muscle: 'hombros', series: '3', reps: '12', size: 'small' })
+    setOpen(false)
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line py-3 text-[13px] font-semibold text-muted active:scale-[.99]"
+      >
+        <Plus size={16} /> Agregar ejercicio
+      </button>
+    )
+  }
+
+  return (
+    <div className="mt-2.5 rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.12em] text-accent">
+        Nuevo ejercicio · suma volumen
+      </p>
+      <div className="space-y-3">
+        <Field label="Ejercicio">
+          <input
+            value={form.name}
+            onChange={(e) => set('name', e.target.value)}
+            placeholder="Ej. Elevaciones frontales con disco"
+            className="h-10 w-full px-3 text-[14px]"
+            autoFocus
+          />
+        </Field>
+        <Field label="Grupo muscular" hint="Su volumen suma a este músculo en la analítica.">
+          <select
+            value={form.muscle}
+            onChange={(e) => set('muscle', e.target.value)}
+            className="h-10 w-full px-3 text-[14px]"
+          >
+            {Object.entries(MUSCLES).map(([key, m]) => (
+              <option key={key} value={key}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Series">
+            <input
+              inputMode="numeric"
+              value={form.series}
+              onChange={(e) => set('series', e.target.value)}
+              className="mono h-10 w-full px-3 text-center text-[15px] tabnums"
+            />
+          </Field>
+          <Field label="Reps objetivo">
+            <input
+              value={form.reps}
+              onChange={(e) => set('reps', e.target.value)}
+              placeholder="12 / 8–10"
+              className="mono h-10 w-full px-3 text-center text-[15px] tabnums"
+            />
+          </Field>
+        </div>
+        <Field label="Tipo (descanso por defecto)">
+          <Segmented options={SIZE_OPTS} value={form.size} onChange={(v) => set('size', v)} size="sm" />
+        </Field>
+      </div>
+      <div className="mt-4 flex gap-2">
+        <button
+          onClick={() => setOpen(false)}
+          className="flex-1 rounded-xl border border-line py-2.5 text-[13.5px] font-semibold text-muted active:scale-[.99]"
+        >
+          Cancelar
+        </button>
+        <button
+          onClick={save}
+          disabled={!form.name.trim()}
+          className="flex-[2] rounded-xl bg-ink py-2.5 text-[13.5px] font-semibold text-paper active:scale-[.99] disabled:opacity-40"
+        >
+          Agregar ejercicio
+        </button>
+      </div>
+    </div>
   )
 }
 

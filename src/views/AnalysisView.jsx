@@ -15,6 +15,8 @@ import { Activity, BarChart3, Flame, TrendingDown, TrendingUp } from 'lucide-rea
 import { useApp } from '../store/AppContext.jsx'
 import {
   bodyweightSeries,
+  buildEntryIndex,
+  customEntries,
   exerciseProgress,
   muscleColor,
   muscleVolume,
@@ -38,8 +40,8 @@ export default function AnalysisView() {
       </header>
 
       <RecoveryCard logs={state.logs} />
-      <ProgressCard logs={state.logs} measurements={state.measurements} />
-      <VolumeCard logs={state.logs} />
+      <ProgressCard logs={state.logs} measurements={state.measurements} custom={state.customExercises} />
+      <VolumeCard logs={state.logs} index={buildEntryIndex(state.customExercises)} />
       <OverloadCard logs={state.logs} />
       <div className="pb-4" />
     </div>
@@ -102,12 +104,14 @@ function Kpi({ value, label, tone }) {
 }
 
 // ---------- Progreso (línea) ----------
-function ProgressCard({ logs, measurements }) {
+function ProgressCard({ logs, measurements, custom }) {
   const c = useThemeColors()
   const options = useMemo(() => {
-    const exs = allEntries().filter((e) => exerciseProgress(logs, e.id).length > 0)
+    const exs = [...allEntries(), ...customEntries(custom)].filter(
+      (e) => exerciseProgress(logs, e.id).length > 0
+    )
     return [{ id: '__bw__', name: 'Peso corporal', unit: 'kg' }, ...exs]
-  }, [logs])
+  }, [logs, custom])
   const [sel, setSel] = useState('__bw__')
 
   const isBw = sel === '__bw__'
@@ -183,10 +187,10 @@ const RANGE_OPTS = [
   { value: null, label: 'Todo' },
 ]
 
-function VolumeCard({ logs }) {
+function VolumeCard({ logs, index }) {
   const c = useThemeColors()
   const [range, setRange] = useState(30)
-  const data = useMemo(() => muscleVolume(logs, range), [logs, range])
+  const data = useMemo(() => muscleVolume(logs, range, index), [logs, range, index])
   const total = data.reduce((a, d) => a + d.value, 0)
 
   return (

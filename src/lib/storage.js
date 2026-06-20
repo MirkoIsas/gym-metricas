@@ -12,6 +12,8 @@ export const defaultState = () => ({
   measurements: [], // [{ id, date, weight, bodyFat, neck, shoulders, chest, waist, hips, biceps, quads, calves }]
   goals: { targetWeight: '' },
   swaps: {}, // { entryId: { name } }  (el grupo muscular se conserva)
+  customExercises: {}, // { dayId: [{ id, name, muscle, series, reps, size, custom:true }] }
+  order: {}, // { dayId: [blockId, ...] }  orden personalizado de ejercicios
   settings: { restBig: 150, restSmall: 90, theme: 'auto' },
 })
 
@@ -47,6 +49,11 @@ export function migrate(data) {
     measurements: Array.isArray(data.measurements) ? data.measurements : base.measurements,
     goals: { ...base.goals, ...(data.goals || {}) },
     swaps: data.swaps && typeof data.swaps === 'object' ? data.swaps : base.swaps,
+    customExercises:
+      data.customExercises && typeof data.customExercises === 'object'
+        ? data.customExercises
+        : base.customExercises,
+    order: data.order && typeof data.order === 'object' ? data.order : base.order,
     settings: { ...base.settings, ...(data.settings || {}) },
   }
 }
@@ -63,6 +70,8 @@ export function buildBackup(state) {
       measurements: state.measurements,
       goals: state.goals,
       swaps: state.swaps,
+      customExercises: state.customExercises,
+      order: state.order,
       settings: state.settings,
     },
   }
