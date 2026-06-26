@@ -10,33 +10,35 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react'
-import { DAYS, DAY_BY_ID, MUSCLES, RULES, WEEKDAY_MAP, dayBlocks } from '../data/routine.js'
+import { MUSCLES, dayBlocks } from '../data/routine.js'
 import { useApp } from '../store/AppContext.jsx'
+import { useRoutine } from '../hooks/useRoutine.js'
 import { previousSession } from '../lib/analytics.js'
 import { addDays, prettyDate, todayISO, weekdayName } from '../lib/calc.js'
 import ExerciseCard from '../components/ExerciseCard.jsx'
 import { Field, Segmented } from '../components/ui.jsx'
 
 const STATUS_OPTS = [
-  { value: 'Entreno', label: 'Entreno', icon: <Dumbbell size={14} /> },
-  { value: 'Cardio', label: 'Cardio', icon: <Activity size={14} /> },
-  { value: 'Rest', label: 'Rest', icon: <Bed size={14} /> },
+  { value: 'Entreno', label: 'Entreno', icon: <Dumbbell size={12} /> },
+  { value: 'Cardio', label: 'Cardio', icon: <Activity size={12} /> },
+  { value: 'Rest', label: 'Rest', icon: <Bed size={12} /> },
 ]
 
 export default function TrainingView() {
   const { state, dispatch } = useApp()
+  const { days, dayById, weekdayMap } = useRoutine()
   const today = todayISO()
   const [date, setDate] = useState(today)
-  const [dayId, setDayId] = useState(WEEKDAY_MAP[new Date().getDay()] || 'd1')
+  const [dayId, setDayId] = useState(weekdayMap[new Date().getDay()] || days[0]?.id || 'd1')
 
-  const day = DAY_BY_ID[dayId]
+  const day = dayById[dayId] || days[0]
   const session = state.logs[date]
-  const status = session?.status || (day.type === 'rest' ? 'Rest' : 'Entreno')
+  const status = session?.status || (day?.type === 'rest' ? 'Rest' : 'Entreno')
 
   const stepDate = (delta) => {
     const nd = addDays(date, delta)
     setDate(nd)
-    const mapped = WEEKDAY_MAP[new Date(nd + 'T00:00:00').getDay()]
+    const mapped = weekdayMap[new Date(nd + 'T00:00:00').getDay()]
     if (mapped) setDayId(mapped)
   }
 
@@ -61,24 +63,23 @@ export default function TrainingView() {
 
   return (
     <div className="min-h-screen">
-      {/* Tabs de dias (sticky) */}
       <nav className="bar-blur safe-top sticky top-0 z-20 border-b border-line">
-        <div className="no-scrollbar mx-auto flex max-w-app gap-1 overflow-x-auto px-3 py-2">
-          {DAYS.map((d) => {
+        <div className="no-scrollbar mx-auto flex max-w-app gap-0.5 overflow-x-auto px-2 py-1.5">
+          {days.map((d) => {
             const active = d.id === dayId
             return (
               <button
                 key={d.id}
                 onClick={() => setDayId(d.id)}
-                className={`min-w-[58px] flex-1 rounded-lg px-1 py-1.5 text-center transition-colors ${
+                className={`min-w-[50px] flex-1 rounded-md px-1 py-1 text-center transition-colors ${
                   active ? 'bg-ink text-paper' : 'text-muted'
                 } ${d.type === 'rest' && !active ? 'opacity-60' : ''}`}
               >
-                <span className="block text-[11px] font-semibold uppercase tracking-[.06em]">
+                <span className="block text-[10px] font-semibold uppercase tracking-[.04em]">
                   {d.dow}
                 </span>
                 <span
-                  className={`mt-0.5 block text-[9px] font-medium tracking-[.02em] ${
+                  className={`block text-[8px] font-medium ${
                     active ? 'on-ink-soft' : 'text-faint'
                   }`}
                 >
@@ -90,66 +91,28 @@ export default function TrainingView() {
         </div>
       </nav>
 
-      <div className="mx-auto max-w-app px-4">
-        {/* Header */}
-        <header className="pb-3 pt-6">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[.16em] text-accent">
-            Plan de hipertrofia
-          </p>
-          <h1 className="mb-3 text-[26px] font-bold leading-[1.1] tracking-[-.02em]">
-            Volumen, postura y pádel.
-          </h1>
-          <div className="flex flex-wrap gap-1.5">
-            {['Frecuencia 3 · hombros', 'Énfasis espalda alta', '4 días + pádel'].map((c) => (
-              <span
-                key={c}
-                className="whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-muted"
-              >
-                {c}
-              </span>
-            ))}
-          </div>
-        </header>
-
-        {/* Reglas de oro */}
-        <details className="mb-5 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-[10.5px] font-semibold uppercase tracking-[.14em] text-accent">
-            Reglas de oro <span className="text-faint">▾</span>
-          </summary>
-          <div className="px-4 pb-2">
-            {RULES.map((r) => (
-              <div key={r.key} className="flex gap-3 border-t border-line-soft py-3">
-                <div className="w-[76px] shrink-0 text-[12px] font-semibold text-accent">
-                  {r.key}
-                </div>
-                <div className="text-[13.5px] leading-snug">{r.val}</div>
-              </div>
-            ))}
-          </div>
-        </details>
-
-        {/* Selector de fecha + estado */}
-        <div className="mb-4 rounded-2xl border border-line bg-surface p-3 shadow-card">
-          <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mx-auto max-w-app px-3">
+        <div className="mt-3 mb-3 rounded-xl border border-line bg-surface p-2.5 shadow-card">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <button
               onClick={() => stepDate(-1)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted active:scale-95"
+              className="grid h-8 w-8 place-items-center rounded-md border border-line text-muted active:scale-95"
               aria-label="Día anterior"
             >
-              <ChevronLeft size={17} />
+              <ChevronLeft size={15} />
             </button>
             <div className="text-center">
-              <p className="text-[14px] font-semibold leading-tight">
+              <p className="text-[13px] font-semibold leading-tight">
                 {weekdayName(date)} {isToday && <span className="text-accent">· Hoy</span>}
               </p>
-              <p className="text-[11.5px] text-muted">{prettyDate(date)}</p>
+              <p className="text-[10.5px] text-muted">{prettyDate(date)}</p>
             </div>
             <button
               onClick={() => stepDate(1)}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted active:scale-95"
+              className="grid h-8 w-8 place-items-center rounded-md border border-line text-muted active:scale-95"
               aria-label="Día siguiente"
             >
-              <ChevronRight size={17} />
+              <ChevronRight size={15} />
             </button>
           </div>
           <Segmented
@@ -160,39 +123,33 @@ export default function TrainingView() {
           />
         </div>
 
-        {/* Contenido del día */}
-        {day.type === 'rest' ? (
+        {day?.type === 'rest' ? (
           <RestDay day={day} />
         ) : (
           <LiftDay
             day={day}
             date={date}
             dayId={dayId}
+            days={days}
             hasPrev={Boolean(prev)}
             prevDate={prev?.date}
             onAutofill={autofill}
           />
         )}
 
-        {/* Notas de sesión */}
-        <div className="mt-5">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-accent">
-            Notas de la sesión
-          </p>
+        <div className="mt-3">
           <textarea
-            rows={3}
+            rows={2}
             value={session?.notes || ''}
             onChange={(e) =>
               dispatch({ type: 'SET_NOTES', date, dayId, notes: e.target.value })
             }
-            placeholder="Sensaciones, técnica, energía, dolores…"
-            className="w-full resize-y p-3 text-[13.5px] leading-snug"
+            placeholder="Notas de la sesión…"
+            className="w-full resize-y p-2.5 text-[12px] leading-snug"
           />
         </div>
 
-        <footer className="py-6 text-center text-[11px] tracking-[.04em] text-faint">
-          Rutina personal · revisar técnica antes que peso.
-        </footer>
+        <div className="pb-4" />
       </div>
     </div>
   )
@@ -200,16 +157,16 @@ export default function TrainingView() {
 
 function Aux({ tag, text }) {
   return (
-    <div className="mb-3.5 flex items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
-      <span className="mt-px shrink-0 rounded-md bg-accent-soft px-2 py-[3px] text-[9.5px] font-semibold uppercase tracking-[.08em] text-accent">
+    <div className="mb-2 flex items-start gap-2 rounded-lg border border-line bg-surface px-2.5 py-2">
+      <span className="mt-px shrink-0 rounded bg-accent-soft px-1.5 py-[2px] text-[8px] font-semibold uppercase tracking-[.06em] text-accent">
         {tag}
       </span>
-      <span className="text-[12.5px] leading-snug text-muted">{text}</span>
+      <span className="text-[11px] leading-snug text-muted">{text}</span>
     </div>
   )
 }
 
-function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
+function LiftDay({ day, date, dayId, days, hasPrev, prevDate, onAutofill }) {
   const { state, dispatch } = useApp()
   const [reordering, setReordering] = useState(false)
   const custom = state.customExercises[dayId] || []
@@ -227,45 +184,41 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
 
   return (
     <section className="animate-fade">
-      <div className="mb-1 flex items-baseline justify-between gap-3">
-        <span className="text-[12px] font-semibold uppercase tracking-[.1em] text-accent">
-          {day.num}
-        </span>
-        <span className="text-[11px] font-medium uppercase tracking-[.04em] text-faint">
-          {day.label}
+      <div className="mb-1 flex items-baseline justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-[.08em] text-accent">
+          {day.num} · {day.short}
         </span>
       </div>
-      <h2 className="text-[20px] font-bold leading-tight tracking-[-.01em]">{day.focus}</h2>
-      <div className="my-4 h-px bg-line" />
+      <h2 className="text-[17px] font-bold leading-tight tracking-[-.01em]">{day.focus}</h2>
+      <div className="my-3 h-px bg-line" />
 
       {hasPrev && !reordering && (
         <button
           onClick={onAutofill}
-          className="mb-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-accent bg-accent-soft py-2.5 text-[12.5px] font-semibold text-accent active:scale-[.99]"
+          className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-accent bg-accent-soft py-2 text-[11px] font-semibold text-accent active:scale-[.99]"
         >
-          <Sparkles size={15} /> Autocompletar con la semana anterior
-          <span className="mono text-[11px] opacity-70">({prettyDate(prevDate)})</span>
+          <Sparkles size={13} /> Autocompletar semana anterior
         </button>
       )}
 
       {day.mobility && !reordering && <Aux tag="Movilidad" text={day.mobility} />}
 
-      <div className="mb-2.5 flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-[.1em] text-faint">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-[10px] font-semibold uppercase tracking-[.08em] text-faint">
           {blocks.length} ejercicios
         </span>
         <button
           onClick={() => setReordering((r) => !r)}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold active:scale-95 ${
+          className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold active:scale-95 ${
             reordering ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
           }`}
         >
-          {reordering ? <Check size={14} /> : <ArrowUpDown size={14} />}
+          {reordering ? <Check size={12} /> : <ArrowUpDown size={12} />}
           {reordering ? 'Listo' : 'Reordenar'}
         </button>
       </div>
 
-      <ul className="space-y-2.5">
+      <ul className="space-y-2">
         {blocks.map((ex, i) => (
           <ExerciseCard
             key={ex.id}
@@ -273,6 +226,7 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
             dayId={dayId}
             exercise={ex}
             index={i + 1}
+            days={days}
             controls={
               reordering
                 ? {
@@ -294,16 +248,16 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
       )}
 
       {day.cardio && !reordering && (
-        <div className="mt-3 rounded-2xl bg-ink p-4 text-paper">
-          <p className="on-ink-soft mb-1.5 text-[9.5px] font-semibold uppercase tracking-[.1em]">
+        <div className="mt-2 rounded-xl bg-ink p-3 text-paper">
+          <p className="on-ink-soft mb-1 text-[8px] font-semibold uppercase tracking-[.08em]">
             {day.cardio.tag}
           </p>
-          <p className="mb-2 text-[15px] font-semibold tracking-[-.01em]">{day.cardio.title}</p>
-          <div className="flex flex-wrap gap-1.5">
+          <p className="mb-1.5 text-[13px] font-semibold tracking-[-.01em]">{day.cardio.title}</p>
+          <div className="flex flex-wrap gap-1">
             {day.cardio.meta.map((m) => (
               <span
                 key={m}
-                className="on-ink mono rounded-full border border-on-ink px-2.5 py-1 text-[11px]"
+                className="on-ink mono rounded-full border border-on-ink px-2 py-0.5 text-[10px]"
               >
                 {m}
               </span>
@@ -313,7 +267,7 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
       )}
 
       {day.stretch && !reordering && (
-        <div className="mt-3.5">
+        <div className="mt-2">
           <Aux tag="Elongación" text={day.stretch} />
         </div>
       )}
@@ -322,8 +276,8 @@ function LiftDay({ day, date, dayId, hasPrev, prevDate, onAutofill }) {
 }
 
 const SIZE_OPTS = [
-  { value: 'small', label: 'Chico · 1.5m' },
-  { value: 'big', label: 'Grande · 2–2.5m' },
+  { value: 'small', label: 'Chico' },
+  { value: 'big', label: 'Grande' },
 ]
 
 function AddExercise({ onAdd }) {
@@ -349,33 +303,33 @@ function AddExercise({ onAdd }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-line py-3 text-[13px] font-semibold text-muted active:scale-[.99]"
+        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-2 text-[11px] font-semibold text-muted active:scale-[.99]"
       >
-        <Plus size={16} /> Agregar ejercicio
+        <Plus size={13} /> Agregar ejercicio
       </button>
     )
   }
 
   return (
-    <div className="mt-2.5 rounded-2xl border border-line bg-surface p-4 shadow-card">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.12em] text-accent">
-        Nuevo ejercicio · suma volumen
+    <div className="mt-2 rounded-xl border border-line bg-surface p-3 shadow-card">
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.1em] text-accent">
+        Nuevo ejercicio
       </p>
-      <div className="space-y-3">
+      <div className="space-y-2">
         <Field label="Ejercicio">
           <input
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
-            placeholder="Ej. Elevaciones frontales con disco"
-            className="h-10 w-full px-3 text-[14px]"
+            placeholder="Ej. Elevaciones frontales"
+            className="h-8 w-full px-2 text-[12px]"
             autoFocus
           />
         </Field>
-        <Field label="Grupo muscular" hint="Su volumen suma a este músculo en la analítica.">
+        <Field label="Grupo muscular">
           <select
             value={form.muscle}
             onChange={(e) => set('muscle', e.target.value)}
-            className="h-10 w-full px-3 text-[14px]"
+            className="h-8 w-full px-2 text-[12px]"
           >
             {Object.entries(MUSCLES).map(([key, m]) => (
               <option key={key} value={key}>
@@ -384,41 +338,41 @@ function AddExercise({ onAdd }) {
             ))}
           </select>
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <Field label="Series">
             <input
               inputMode="numeric"
               value={form.series}
               onChange={(e) => set('series', e.target.value)}
-              className="mono h-10 w-full px-3 text-center text-[15px] tabnums"
+              className="mono h-8 w-full px-2 text-center text-[13px] tabnums"
             />
           </Field>
-          <Field label="Reps objetivo">
+          <Field label="Reps">
             <input
               value={form.reps}
               onChange={(e) => set('reps', e.target.value)}
-              placeholder="12 / 8–10"
-              className="mono h-10 w-full px-3 text-center text-[15px] tabnums"
+              placeholder="12"
+              className="mono h-8 w-full px-2 text-center text-[13px] tabnums"
             />
           </Field>
         </div>
-        <Field label="Tipo (descanso por defecto)">
+        <Field label="Descanso">
           <Segmented options={SIZE_OPTS} value={form.size} onChange={(v) => set('size', v)} size="sm" />
         </Field>
       </div>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <button
           onClick={() => setOpen(false)}
-          className="flex-1 rounded-xl border border-line py-2.5 text-[13.5px] font-semibold text-muted active:scale-[.99]"
+          className="flex-1 rounded-lg border border-line py-2 text-[12px] font-semibold text-muted active:scale-[.99]"
         >
           Cancelar
         </button>
         <button
           onClick={save}
           disabled={!form.name.trim()}
-          className="flex-[2] rounded-xl bg-ink py-2.5 text-[13.5px] font-semibold text-paper active:scale-[.99] disabled:opacity-40"
+          className="flex-[2] rounded-lg bg-ink py-2 text-[12px] font-semibold text-paper active:scale-[.99] disabled:opacity-40"
         >
-          Agregar ejercicio
+          Agregar
         </button>
       </div>
     </div>
@@ -427,13 +381,13 @@ function AddExercise({ onAdd }) {
 
 function RestDay({ day }) {
   return (
-    <section className="animate-fade rounded-2xl border border-dashed border-line bg-surface px-6 py-11 text-center">
-      <span className="mb-2 block text-[12px] font-semibold uppercase tracking-[.1em] text-accent">
+    <section className="animate-fade rounded-xl border border-dashed border-line bg-surface px-5 py-8 text-center">
+      <span className="mb-1 block text-[10px] font-semibold uppercase tracking-[.08em] text-accent">
         {day.num} · {day.label}
       </span>
-      <h2 className="mb-2 text-[22px] font-bold tracking-[-.01em]">{day.restTitle}</h2>
-      <p className="text-[13px] text-muted">{day.restText}</p>
-      <span className="mt-4 inline-block rounded-full bg-accent-soft px-4 py-2 text-[11.5px] font-semibold text-accent">
+      <h2 className="mb-1.5 text-[18px] font-bold tracking-[-.01em]">{day.restTitle}</h2>
+      <p className="text-[12px] text-muted">{day.restText}</p>
+      <span className="mt-3 inline-block rounded-full bg-accent-soft px-3 py-1.5 text-[10px] font-semibold text-accent">
         {day.restPill}
       </span>
     </section>

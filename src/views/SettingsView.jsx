@@ -1,12 +1,29 @@
 import { useRef, useState } from 'react'
-import { Download, Monitor, Moon, ShieldCheck, Sun, Timer, Trash2, Upload } from 'lucide-react'
+import {
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Monitor,
+  Moon,
+  RotateCcw,
+  ShieldCheck,
+  Sun,
+  Timer,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useApp } from '../store/AppContext.jsx'
+import { useRoutine } from '../hooks/useRoutine.js'
+import { processUploadedRoutine } from '../data/routine.js'
 import { downloadBackup, readBackupFile } from '../lib/storage.js'
+import { exportRoutineCSV, exportRoutineJSON, downloadRoutineTemplate } from '../lib/export.js'
 import { Card, Field, SectionTitle, Segmented } from '../components/ui.jsx'
 
 export default function SettingsView() {
   const { state, dispatch } = useApp()
+  const { days, name: routineName, isCustom } = useRoutine()
   const fileRef = useRef(null)
+  const routineRef = useRef(null)
   const [msg, setMsg] = useState(null)
 
   const flash = (text, tone = 'ok') => {
@@ -22,10 +39,27 @@ export default function SettingsView() {
     try {
       const next = await readBackupFile(file)
       dispatch({ type: 'IMPORT_DATA', state: next })
-      flash('Backup restaurado correctamente.')
+      flash('Backup restaurado.')
     } catch (err) {
       console.error(err)
-      flash('No se pudo leer el archivo. ¿Es un backup válido?', 'err')
+      flash('No se pudo leer el archivo.', 'err')
+    }
+  }
+
+  const onImportRoutine = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const raw = JSON.parse(text)
+      const routine = processUploadedRoutine(raw)
+      if (!confirm(`Importar "${routine.name}" (${routine.days.length} días). Los ejercicios custom, orden y swaps actuales se resetean. ¿Continuar?`)) return
+      dispatch({ type: 'SET_ROUTINE', routine })
+      flash(`Rutina "${routine.name}" cargada.`)
+    } catch (err) {
+      console.error(err)
+      flash('No se pudo leer la rutina. Verificá el formato JSON.', 'err')
     }
   }
 
@@ -37,17 +71,14 @@ export default function SettingsView() {
   const setSetting = (patch) => dispatch({ type: 'SET_SETTINGS', patch })
 
   return (
-    <div className="mx-auto min-h-screen max-w-app px-4 pt-6">
-      <header className="mb-5">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-accent">
-          Ajustes & gestión
-        </p>
-        <h1 className="text-[26px] font-bold leading-tight tracking-[-.02em]">Tu control.</h1>
+    <div className="mx-auto min-h-screen max-w-app px-3 pt-4">
+      <header className="mb-3">
+        <h1 className="text-[20px] font-bold leading-tight tracking-[-.02em]">Ajustes</h1>
       </header>
 
       {msg && (
         <div
-          className={`mb-4 rounded-xl border px-3 py-2.5 text-[13px] ${
+          className={`mb-3 rounded-lg border px-2.5 py-2 text-[12px] ${
             msg.tone === 'err'
               ? 'border-line bg-surface text-ink'
               : 'border-accent bg-accent-soft text-accent'
@@ -57,73 +88,120 @@ export default function SettingsView() {
         </div>
       )}
 
-      {/* Privacidad */}
-      <Card className="mb-4 flex items-start gap-3 p-4">
-        <ShieldCheck size={20} className="mt-0.5 shrink-0 text-accent" />
-        <div>
-          <p className="text-[13.5px] font-semibold">Privacidad local</p>
-          <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
-            Todos tus datos viven solo en este dispositivo (localStorage). Nada se sube a ningún
-            servidor. Hacé backups seguido.
-          </p>
+      <Card className="mb-3 flex items-start gap-2 p-3">
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-accent" />
+        <p className="text-[11px] leading-snug text-muted">
+          Todos tus datos viven solo en este dispositivo. Nada se sube a ningún servidor.
+        </p>
+      </Card>
+
+      {/* Rutina */}
+      <Card className="mb-3 p-3">
+        <SectionTitle title="Rutina" />
+        <p className="mb-2 text-[11px] text-muted">
+          Activa: <b className="text-ink">{routineName}</b>
+          {isCustom && ' (importada)'}
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            onClick={() => exportRoutineCSV(days, state.customExercises)}
+            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+          >
+            <FileSpreadsheet size={16} className="text-accent" />
+            <span className="text-[10.5px] font-semibold">Excel (CSV)</span>
+          </button>
+          <button
+            onClick={() => exportRoutineJSON(days, state.customExercises, routineName)}
+            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+          >
+            <FileText size={16} className="text-accent" />
+            <span className="text-[10.5px] font-semibold">Exportar JSON</span>
+          </button>
         </div>
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <button
+            onClick={() => routineRef.current?.click()}
+            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+          >
+            <Upload size={16} className="text-accent" />
+            <span className="text-[10.5px] font-semibold">Importar rutina</span>
+          </button>
+          <button
+            onClick={downloadRoutineTemplate}
+            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+          >
+            <Download size={16} className="text-accent" />
+            <span className="text-[10.5px] font-semibold">Plantilla JSON</span>
+          </button>
+        </div>
+        <input ref={routineRef} type="file" accept="application/json,.json" hidden onChange={onImportRoutine} />
+        {isCustom && (
+          <button
+            onClick={() => {
+              if (confirm('Esto restaura la rutina original. Los ejercicios custom, orden y swaps se resetean. ¿Continuar?')) {
+                dispatch({ type: 'RESET_ROUTINE' })
+                flash('Rutina original restaurada.')
+              }
+            }}
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[11px] font-semibold text-muted active:scale-[.99]"
+          >
+            <RotateCcw size={12} /> Restaurar rutina original
+          </button>
+        )}
       </Card>
 
       {/* Backup / Restore */}
-      <Card className="mb-4 p-4">
-        <SectionTitle eyebrow="Datos" title="Backup & Restore" />
-        <div className="grid grid-cols-2 gap-2.5">
+      <Card className="mb-3 p-3">
+        <SectionTitle title="Backup & Restore" />
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             onClick={() => downloadBackup(state)}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-4 active:scale-[.98]"
+            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
           >
-            <Download size={20} className="text-accent" />
-            <span className="text-[12.5px] font-semibold">Descargar JSON</span>
+            <Download size={16} className="text-accent" />
+            <span className="text-[10.5px] font-semibold">Descargar JSON</span>
           </button>
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-4 active:scale-[.98]"
+            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
           >
-            <Upload size={20} className="text-accent" />
-            <span className="text-[12.5px] font-semibold">Importar JSON</span>
+            <Upload size={16} className="text-accent" />
+            <span className="text-[10.5px] font-semibold">Importar JSON</span>
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         </div>
-        <p className="mt-3 text-[11.5px] text-faint">
-          {counts.sesiones} sesiones · {counts.mediciones} mediciones guardadas.
+        <p className="mt-1.5 text-[10px] text-faint">
+          {counts.sesiones} sesiones · {counts.mediciones} mediciones
         </p>
       </Card>
 
       {/* Timer */}
-      <Card className="mb-4 p-4">
-        <SectionTitle eyebrow="Temporizador" title="Descansos por defecto" />
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Ejercicio grande (seg)" hint="2–2.5 min recomendado">
+      <Card className="mb-3 p-3">
+        <SectionTitle title="Descansos" />
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="Grande (seg)">
             <RestInput
               value={state.settings.restBig}
               onChange={(v) => setSetting({ restBig: v })}
             />
           </Field>
-          <Field label="Ejercicio chico (seg)" hint="~1.5 min recomendado">
+          <Field label="Chico (seg)">
             <RestInput
               value={state.settings.restSmall}
               onChange={(v) => setSetting({ restSmall: v })}
             />
           </Field>
         </div>
-        <div className="mt-2 flex items-center gap-1.5 text-[11.5px] text-muted">
-          <Timer size={13} /> Se usa al tocar “Descanso” en cada ejercicio.
-        </div>
       </Card>
 
       {/* Tema */}
-      <Card className="mb-4 p-4">
-        <SectionTitle eyebrow="Apariencia" title="Tema" />
+      <Card className="mb-3 p-3">
+        <SectionTitle title="Tema" />
         <Segmented
           options={[
-            { value: 'auto', label: 'Auto', icon: <Monitor size={14} /> },
-            { value: 'light', label: 'Claro', icon: <Sun size={14} /> },
-            { value: 'dark', label: 'Oscuro', icon: <Moon size={14} /> },
+            { value: 'auto', label: 'Auto', icon: <Monitor size={12} /> },
+            { value: 'light', label: 'Claro', icon: <Sun size={12} /> },
+            { value: 'dark', label: 'Oscuro', icon: <Moon size={12} /> },
           ]}
           value={state.settings.theme}
           onChange={(v) => setSetting({ theme: v })}
@@ -132,23 +210,22 @@ export default function SettingsView() {
       </Card>
 
       {/* Reset */}
-      <Card className="mb-5 p-4">
-        <SectionTitle eyebrow="Zona sensible" title="Borrar todo" />
+      <Card className="mb-3 p-3">
         <button
           onClick={() => {
-            if (confirm('Esto borra TODOS los datos de este dispositivo. ¿Seguro? (Hacé un backup antes)')) {
+            if (confirm('Esto borra TODOS los datos. ¿Seguro?')) {
               dispatch({ type: 'RESET_ALL' })
               flash('Datos borrados.')
             }
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-line py-3 text-[13.5px] font-semibold text-muted active:scale-[.99]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[11px] font-semibold text-muted active:scale-[.99]"
         >
-          <Trash2 size={16} /> Borrar todos los datos
+          <Trash2 size={13} /> Borrar todos los datos
         </button>
       </Card>
 
-      <p className="pb-4 text-center text-[11px] text-faint">
-        Rutina · PWA local · v2.0 — instalable y offline.
+      <p className="pb-4 text-center text-[10px] text-faint">
+        Rutina · PWA local · v3.0
       </p>
     </div>
   )
@@ -163,14 +240,14 @@ function RestInput({ value, onChange }) {
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
-        className="mono h-10 w-full px-3 text-center text-[16px] tabnums"
+        className="mono h-8 w-full px-2 text-center text-[14px] tabnums"
       />
-      <div className="mt-1.5 flex flex-wrap gap-1">
+      <div className="mt-1 flex flex-wrap gap-0.5">
         {PRESETS.map((p) => (
           <button
             key={p}
             onClick={() => onChange(p)}
-            className={`rounded-md border px-1.5 py-1 text-[10.5px] font-semibold ${
+            className={`rounded border px-1 py-0.5 text-[9px] font-semibold ${
               value === p ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
             }`}
           >

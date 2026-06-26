@@ -370,6 +370,53 @@ export const DAY_BY_ID = Object.fromEntries(DAYS.map((d) => [d.id, d]))
 // Mapa weekday (getDay) -> dia de rutina. Fin de semana -> Lunes.
 export const WEEKDAY_MAP = { 1: 'd1', 2: 'd2', 3: 'd3', 4: 'd4', 5: 'd5' }
 
+/** Procesa una rutina subida por el usuario y genera IDs estables. */
+export function processUploadedRoutine(raw) {
+  if (!raw || !Array.isArray(raw.days) || raw.days.length === 0) {
+    throw new Error('Formato inválido: necesita un array "days" con al menos un día.')
+  }
+  const DOWS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+  const days = raw.days.map((d, di) => {
+    const dayId = `r_d${di + 1}`
+    const dow = d.dow || DOWS[di % 7] || `D${di + 1}`
+    if (d.type === 'rest') {
+      return {
+        id: dayId, dow, weekday: d.weekday ?? ((di % 7) + 1),
+        label: d.label || dow, short: d.short || 'Rest',
+        num: `Día ${di + 1}`, focus: d.focus || d.restTitle || 'Descanso',
+        type: 'rest',
+        restTitle: d.restTitle || 'Día de descanso',
+        restText: d.restText || 'Sin entrenamiento.',
+        restPill: d.restPill || 'Descanso',
+        exercises: [],
+      }
+    }
+    const exercises = (d.exercises || []).map((ex, ei) => ({
+      kind: ex.kind || 'single',
+      id: `${dayId}e${ei + 1}`,
+      name: ex.name || `Ejercicio ${ei + 1}`,
+      muscle: ex.muscle || 'core',
+      series: ex.series || 3,
+      reps: String(ex.reps || '12'),
+      size: ex.size || 'small',
+      key: ex.key || false,
+      cue: ex.cue || null,
+      tag: ex.tag || null,
+    }))
+    return {
+      id: dayId, dow, weekday: d.weekday ?? ((di % 7) + 1),
+      label: d.label || dow, short: d.short || d.focus?.split('·')[0]?.trim() || `D${di + 1}`,
+      num: `Día ${di + 1}`, focus: d.focus || d.label || `Día ${di + 1}`,
+      type: 'lift',
+      mobility: d.mobility || null, stretch: d.stretch || null,
+      cardio: d.cardio || null, exercises,
+    }
+  })
+  const weekdayMap = {}
+  days.forEach((d) => { weekdayMap[d.weekday] = d.id })
+  return { name: raw.name || 'Rutina importada', description: raw.description || '', days, weekdayMap }
+}
+
 // Aplana todas las entries loggeables de un dia (resuelve supersets).
 export function entriesOfDay(day) {
   const out = []
@@ -393,9 +440,9 @@ export function entriesOfDay(day) {
 }
 
 // Todas las entries de toda la rutina (para selects de analitica).
-export function allEntries() {
+export function allEntries(days = DAYS) {
   const out = []
-  for (const d of DAYS) {
+  for (const d of days) {
     if (d.type === 'rest') continue
     for (const e of entriesOfDay(d)) out.push({ ...e, dayId: d.id })
   }
@@ -422,9 +469,9 @@ export function dayBlocks(day, custom = [], order = null) {
 }
 
 // Catalogo de ejercicios para el "swap" (nombre + grupo), unico por nombre.
-export function exerciseCatalog() {
+export function exerciseCatalog(days = DAYS) {
   const map = new Map()
-  for (const e of allEntries()) {
+  for (const e of allEntries(days)) {
     if (!map.has(e.name)) map.set(e.name, { name: e.name, muscle: e.muscle })
   }
   return Array.from(map.values())

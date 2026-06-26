@@ -124,6 +124,24 @@ function reducer(state, action) {
     case 'SET_ORDER': {
       return { ...state, order: { ...state.order, [action.dayId]: action.ids } }
     }
+    case 'SET_ROUTINE': {
+      return {
+        ...state,
+        routine: action.routine,
+        customExercises: {},
+        order: {},
+        swaps: {},
+      }
+    }
+    case 'RESET_ROUTINE': {
+      return {
+        ...state,
+        routine: null,
+        customExercises: {},
+        order: {},
+        swaps: {},
+      }
+    }
     case 'IMPORT_DATA': {
       return { ...action.state }
     }

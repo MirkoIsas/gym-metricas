@@ -28,12 +28,17 @@ export const ENTRY_INDEX = (() => {
 export const KEY_ENTRIES = allEntries().filter((e) => e.key)
 
 /** Indice combinado: ejercicios fijos + custom (para que su volumen cuente). */
-export function buildEntryIndex(customExercises = {}) {
-  const map = new Map(ENTRY_INDEX)
-  for (const list of Object.values(customExercises)) {
-    for (const c of list || []) map.set(c.id, c)
+export function buildEntryIndex(daysOrCustom, customExercises) {
+  // Backward compat: si el primer arg es un objeto plano (no array), es customExercises
+  if (daysOrCustom && !Array.isArray(daysOrCustom)) {
+    customExercises = daysOrCustom
+    daysOrCustom = null
   }
-  return map
+  const base = daysOrCustom ? new Map(allEntries(daysOrCustom).map(e => [e.id, e])) : new Map(ENTRY_INDEX)
+  for (const list of Object.values(customExercises || {})) {
+    for (const c of list || []) base.set(c.id, c)
+  }
+  return base
 }
 
 /** Ejercicios custom aplanados (para selects de analitica). */
@@ -233,8 +238,9 @@ export function recoveryStats(logs) {
 }
 
 /** Sobrecarga progresiva: peso top por semana de los ejercicios clave. */
-export function progressiveOverload(logs) {
-  return KEY_ENTRIES.map((entry) => {
+export function progressiveOverload(logs, days) {
+  const entries = days ? allEntries(days).filter(e => e.key) : KEY_ENTRIES
+  return entries.map((entry) => {
     const byWeek = new Map()
     for (const [date, s] of Object.entries(logs)) {
       const sets = s.sets?.[entry.id]

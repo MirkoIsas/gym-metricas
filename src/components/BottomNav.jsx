@@ -21,12 +21,12 @@ export default function BottomNav({ active, onChange }) {
             <button
               key={item.id}
               onClick={() => onChange(item.id)}
-              className={`flex flex-1 flex-col items-center gap-1 px-1 pb-2 pt-2.5 text-[10px] font-semibold tracking-[.02em] transition-colors ${
+              className={`flex flex-1 flex-col items-center gap-0.5 px-1 pb-1.5 pt-2 text-[9px] font-semibold tracking-[.02em] transition-colors ${
                 on ? 'text-accent' : 'text-faint'
               }`}
               aria-current={on ? 'page' : undefined}
             >
-              <Icon size={21} strokeWidth={on ? 2.4 : 1.9} />
+              <Icon size={19} strokeWidth={on ? 2.4 : 1.9} />
               {item.label}
             </button>
           )

@@ -36,23 +36,20 @@ export default function MeasurementsView() {
   const latest = measurements[0]
 
   return (
-    <div className="mx-auto min-h-screen max-w-app px-4 pt-6">
-      <header className="mb-5">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[.16em] text-accent">
-          Mediciones & progresión
-        </p>
-        <h1 className="text-[26px] font-bold leading-tight tracking-[-.02em]">Tu cuerpo, en datos.</h1>
+    <div className="mx-auto min-h-screen max-w-app px-3 pt-4">
+      <header className="mb-3">
+        <h1 className="text-[20px] font-bold leading-tight tracking-[-.02em]">Mediciones</h1>
       </header>
 
       <GoalCard />
       <NewMeasurement latest={latest} onSave={(m) => dispatch({ type: 'ADD_MEASUREMENT', measurement: m })} />
       <RadarCard measurements={state.measurements} />
 
-      <SectionTitle eyebrow="Historial" title="Mediciones registradas" />
+      <SectionTitle title="Historial" />
       {measurements.length === 0 ? (
-        <Empty icon={Target} title="Sin mediciones aún" text="Cargá tu primera medición para empezar a ver tu progreso y proyecciones." />
+        <Empty icon={Target} title="Sin mediciones" text="Cargá tu primera medición para ver proyecciones." />
       ) : (
-        <ul className="space-y-2.5 pb-4">
+        <ul className="space-y-2 pb-4">
           {measurements.map((m) => (
             <HistoryRow key={m.id} m={m} onDelete={() => dispatch({ type: 'DELETE_MEASUREMENT', id: m.id })} />
           ))}
@@ -71,20 +68,20 @@ function GoalCard() {
   )
 
   return (
-    <Card className="mb-4 p-4">
+    <Card className="mb-3 p-3">
       <SectionTitle eyebrow="Análisis predictivo" title="Objetivo de peso" />
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2">
-          <Target size={16} className="text-accent" />
+        <div className="flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-1.5">
+          <Target size={14} className="text-accent" />
           <input
             inputMode="decimal"
             value={state.goals.targetWeight}
             onChange={(e) => dispatch({ type: 'SET_GOAL', patch: { targetWeight: e.target.value } })}
             placeholder="75"
-            className="mono w-16 border-0 bg-transparent p-0 text-center text-[18px] tabnums focus:border-0"
+            className="mono w-14 border-0 bg-transparent p-0 text-center text-[15px] tabnums focus:border-0"
             style={{ background: 'transparent', border: 'none' }}
           />
-          <span className="text-[13px] text-muted">kg</span>
+          <span className="text-[11px] text-muted">kg</span>
         </div>
         <Projection proj={proj} />
       </div>
@@ -94,24 +91,24 @@ function GoalCard() {
 
 function Projection({ proj }) {
   if (!proj) {
-    return <p className="flex-1 text-[12.5px] leading-snug text-muted">Definí un objetivo para proyectar tu fecha estimada.</p>
+    return <p className="flex-1 text-[11px] leading-snug text-muted">Definí un objetivo para proyectar.</p>
   }
   if (proj.status === 'insufficient') {
-    return <p className="flex-1 text-[12.5px] leading-snug text-muted">Registrá al menos 2 mediciones de peso (mejor en 4 semanas) para proyectar.</p>
+    return <p className="flex-1 text-[11px] leading-snug text-muted">Necesitás al menos 2 mediciones de peso.</p>
   }
   const per = round1(Math.abs(proj.perWeek || 0))
   const dir = (proj.perWeek || 0) < 0 ? 'bajando' : 'subiendo'
   if (proj.status === 'reached')
-    return <p className="flex-1 text-[12.5px] leading-snug text-accent">Ya estás en tu objetivo (≈{round1(proj.current)} kg). 🎯</p>
+    return <p className="flex-1 text-[11px] leading-snug text-accent">Ya estás en tu objetivo (~{round1(proj.current)} kg).</p>
   if (proj.status === 'flat')
-    return <p className="flex-1 text-[12.5px] leading-snug text-muted">Peso estable (~{round1(proj.current)} kg). Ajustá dieta o volumen para mover la aguja.</p>
+    return <p className="flex-1 text-[11px] leading-snug text-muted">Peso estable (~{round1(proj.current)} kg).</p>
   if (proj.status === 'diverging')
-    return <p className="flex-1 text-[12.5px] leading-snug text-muted">Vas en dirección contraria: {dir} {per} kg/sem. Revisá el plan.</p>
+    return <p className="flex-1 text-[11px] leading-snug text-muted">Dirección contraria: {dir} {per} kg/sem.</p>
   return (
-    <p className="flex-1 text-[12.5px] leading-snug text-ink">
-      A <b>{per} kg/sem</b> ({dir}) llegás a tu objetivo el{' '}
+    <p className="flex-1 text-[11px] leading-snug text-ink">
+      <b>{per} kg/sem</b> → objetivo el{' '}
       <b className="text-accent">{proj.etaPretty}</b>{' '}
-      <span className="text-muted">(~{round1(proj.weeks)} sem)</span>.
+      <span className="text-muted">(~{round1(proj.weeks)} sem)</span>
     </p>
   )
 }
@@ -140,29 +137,29 @@ function NewMeasurement({ latest, onSave }) {
   }
 
   return (
-    <Card className="mb-4 overflow-hidden">
+    <Card className="mb-3 overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between px-4 py-3.5 text-left"
+        className="flex w-full items-center justify-between px-3 py-2.5 text-left"
       >
-        <span className="flex items-center gap-2 text-[13.5px] font-semibold text-accent">
-          <Plus size={16} /> Nueva medición
+        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-accent">
+          <Plus size={14} /> Nueva medición
         </span>
-        <span className="text-faint">{open ? '▴' : '▾'}</span>
+        <span className="text-faint text-[10px]">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
-        <div className="border-t border-line-soft p-4">
-          <div className="mb-3">
+        <div className="border-t border-line-soft p-3">
+          <div className="mb-2">
             <Field label="Fecha">
               <input
                 type="date"
                 value={form.date}
                 onChange={(e) => set('date', e.target.value)}
-                className="h-10 w-full px-3 text-[14px]"
+                className="h-8 w-full px-2 text-[12px]"
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {FIELDS.map((f) => (
               <Field key={f.key} label={`${f.label} (${f.unit})`}>
                 <input
@@ -170,16 +167,16 @@ function NewMeasurement({ latest, onSave }) {
                   value={form[f.key] ?? ''}
                   onChange={(e) => set(f.key, e.target.value)}
                   placeholder={latest?.[f.key] ? String(latest[f.key]) : '–'}
-                  className="mono h-10 w-full px-3 text-center text-[15px] tabnums"
+                  className="mono h-8 w-full px-2 text-center text-[13px] tabnums"
                 />
               </Field>
             ))}
           </div>
           <button
             onClick={save}
-            className="mt-4 w-full rounded-xl bg-ink py-3 text-[14px] font-semibold text-paper active:scale-[.99]"
+            className="mt-3 w-full rounded-lg bg-ink py-2 text-[12px] font-semibold text-paper active:scale-[.99]"
           >
-            Guardar medición
+            Guardar
           </button>
         </div>
       )}
@@ -192,17 +189,17 @@ function RadarCard({ measurements }) {
   const data = useMemo(() => radarData(measurements), [measurements])
 
   return (
-    <Card className="mb-5 p-4">
-      <SectionTitle eyebrow="Radar de progreso" title="Equilibrio físico" />
+    <Card className="mb-3 p-3">
+      <SectionTitle eyebrow="Radar" title="Equilibrio físico" />
       {!data ? (
-        <Empty icon={Target} title="Sin medidas antropométricas" text="Cargá medidas (hombros, pecho, cintura…) para ver tu radar superior vs. inferior." />
+        <Empty icon={Target} title="Sin medidas" text="Cargá medidas antropométricas para ver el radar." />
       ) : (
         <>
-          <div className="h-[280px] w-full">
+          <div className="h-[230px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={data.data} outerRadius="72%">
                 <PolarGrid stroke={c.line} />
-                <PolarAngleAxis dataKey="axis" tick={{ fill: c.muted, fontSize: 10 }} />
+                <PolarAngleAxis dataKey="axis" tick={{ fill: c.muted, fontSize: 9 }} />
                 <PolarRadiusAxis tick={false} axisLine={false} />
                 {data.hasBaseline && (
                   <Radar name="Inicial" dataKey="Inicial" stroke={c.faint} fill={c.faint} fillOpacity={0.12} />
@@ -211,14 +208,14 @@ function RadarCard({ measurements }) {
               </RadarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-line-soft pt-3 text-[12px]">
-            <div className="flex items-center gap-3">
+          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-line-soft pt-2 text-[11px]">
+            <div className="flex items-center gap-2">
               <Legend color={c.accent} label="Actual" />
               {data.hasBaseline && <Legend color={c.faint} label="Inicial" />}
             </div>
             {data.ratio && (
               <span className="text-muted">
-                Índice sup/inf: <b className="mono text-ink">{round1(data.ratio)}</b>
+                Sup/inf: <b className="mono text-ink">{round1(data.ratio)}</b>
               </span>
             )}
           </div>
@@ -230,8 +227,8 @@ function RadarCard({ measurements }) {
 
 function Legend({ color, label }) {
   return (
-    <span className="flex items-center gap-1.5 text-muted">
-      <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+    <span className="flex items-center gap-1 text-muted">
+      <span className="inline-block h-2 w-2 rounded-full" style={{ background: color }} />
       {label}
     </span>
   )
@@ -241,36 +238,35 @@ function HistoryRow({ m, onDelete }) {
   const fields = FIELDS.filter((f) => m[f.key] !== undefined && m[f.key] !== '')
   const w = m.weight
   return (
-    <Card className="p-3.5">
-      <div className="flex items-start justify-between gap-3">
+    <Card className="p-2.5">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[13.5px] font-semibold">{prettyDate(m.date)}</p>
+          <p className="text-[12px] font-semibold">{prettyDate(m.date)}</p>
           {w && (
-            <p className="mono mt-0.5 text-[20px] font-medium leading-none tabnums">
+            <p className="mono mt-0.5 text-[17px] font-medium leading-none tabnums">
               {w}
-              <span className="ml-1 text-[12px] text-faint">kg</span>
+              <span className="ml-0.5 text-[10px] text-faint">kg</span>
             </p>
           )}
         </div>
         <button
           onClick={onDelete}
-          className="grid h-8 w-8 place-items-center rounded-lg border border-line text-faint active:text-accent"
-          aria-label="Eliminar medición"
+          className="grid h-7 w-7 place-items-center rounded-md border border-line text-faint active:text-accent"
+          aria-label="Eliminar"
         >
-          <Trash2 size={15} />
+          <Trash2 size={13} />
         </button>
       </div>
       {fields.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-line-soft pt-2.5">
+        <div className="mt-2 flex flex-wrap gap-1 border-t border-line-soft pt-2">
           {fields
             .filter((f) => f.key !== 'weight')
             .map((f) => (
               <span
                 key={f.key}
-                className="rounded-md bg-line-soft px-2 py-1 text-[11px] text-muted"
+                className="rounded bg-line-soft px-1.5 py-0.5 text-[10px] text-muted"
               >
                 {f.label} <b className="mono text-ink">{m[f.key]}</b>
-                {f.unit === 'cm' ? '' : f.unit}
               </span>
             ))}
         </div>

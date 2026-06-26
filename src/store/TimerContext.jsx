@@ -136,51 +136,48 @@ function TimerBar({ left, duration, running, label, onToggle, onAdd, onStop }) {
       className="fixed inset-x-0 z-40 flex justify-center px-3"
       style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
     >
-      <div className="w-full max-w-app overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-        <div className="h-1 w-full bg-line-soft">
+      <div className="w-full max-w-app overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+        <div className="h-0.5 w-full bg-line-soft">
           <div
             className="h-full bg-accent transition-[width] duration-300 ease-linear"
             style={{ width: `${Math.min(100, pct)}%` }}
           />
         </div>
-        <div className="flex items-center gap-3 px-3 py-2.5">
+        <div className="flex items-center gap-2 px-2.5 py-2">
           <span
-            className={`mono tabnums text-[22px] font-medium leading-none ${
+            className={`mono tabnums text-[18px] font-medium leading-none ${
               done ? 'text-accent' : 'text-ink'
             }`}
           >
             {done ? '¡Listo!' : mmss(left)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-medium uppercase tracking-[.08em] text-faint">
-              Descanso
-            </p>
-            <p className="truncate text-[12.5px] text-muted">{label || 'Temporizador'}</p>
+            <p className="truncate text-[11px] text-muted">{label || 'Descanso'}</p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               onClick={onAdd}
-              className="flex items-center gap-0.5 rounded-lg border border-line px-2 py-1.5 text-[11px] font-semibold text-muted active:scale-95"
+              className="flex items-center gap-0.5 rounded-md border border-line px-1.5 py-1 text-[10px] font-semibold text-muted active:scale-95"
               aria-label="Sumar 30 segundos"
             >
-              <Plus size={13} />
+              <Plus size={11} />
               30s
             </button>
             {!done && (
               <button
                 onClick={onToggle}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink active:scale-95"
+                className="grid h-8 w-8 place-items-center rounded-md border border-line text-ink active:scale-95"
                 aria-label={running ? 'Pausar' : 'Reanudar'}
               >
-                {running ? <Pause size={16} /> : <Play size={16} />}
+                {running ? <Pause size={14} /> : <Play size={14} />}
               </button>
             )}
             <button
               onClick={onStop}
-              className="grid h-9 w-9 place-items-center rounded-lg bg-ink text-paper active:scale-95"
+              className="grid h-8 w-8 place-items-center rounded-md bg-ink text-paper active:scale-95"
               aria-label="Cerrar temporizador"
             >
-              <X size={16} />
+              <X size={14} />
             </button>
           </div>
         </div>
