@@ -1,10 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, RotateCcw, X } from 'lucide-react'
 import { exerciseCatalog, MUSCLES } from '../data/routine.js'
 
 export default function SwapModal({ entry, currentName, isSwapped, onClose, onSwap, onReset, days }) {
   const [custom, setCustom] = useState('')
   const catalog = useMemo(() => exerciseCatalog(days), [days])
+
+  // Bloquea el scroll del fondo mientras el modal esta abierto (evita que
+  // en mobile el sheet quede fuera del viewport visible por el scroll de la pagina).
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [])
 
   const sameMuscle = catalog.filter((c) => c.muscle === entry.muscle && c.name !== entry.name)
   const others = catalog.filter((c) => c.muscle !== entry.muscle)
@@ -17,10 +27,15 @@ export default function SwapModal({ entry, currentName, isSwapped, onClose, onSw
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-x-0 top-0 z-50 flex items-end justify-center sm:items-center"
+      style={{ height: '100dvh' }}
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-10 max-h-[82vh] w-full max-w-app overflow-y-auto rounded-t-2xl border border-line bg-surface p-3 shadow-card sm:rounded-2xl">
-        <div className="mb-2 flex items-start justify-between gap-2">
+      <div className="relative z-10 max-h-[82dvh] w-full max-w-app overflow-y-auto rounded-t-2xl border border-line bg-surface p-3.5 shadow-card sm:rounded-2xl">
+        <div className="mb-2.5 flex items-start justify-between gap-2">
           <div>
             <p className="text-[9px] font-semibold uppercase tracking-[.1em] text-accent">
               Reemplazar ejercicio
@@ -38,28 +53,28 @@ export default function SwapModal({ entry, currentName, isSwapped, onClose, onSw
           </button>
         </div>
 
-        <div className="mb-2 flex gap-1.5">
+        <div className="mb-2.5 flex gap-2">
           <input
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             placeholder="Otro ejercicio…"
-            className="h-8 flex-1 px-2 text-[12px]"
+            className="h-9 flex-1 px-2.5 text-[13px]"
             onKeyDown={(e) => e.key === 'Enter' && apply(custom)}
           />
           <button
             onClick={() => apply(custom)}
             disabled={!custom.trim()}
-            className="grid h-8 w-8 place-items-center rounded-md bg-ink text-paper disabled:opacity-40"
+            className="grid h-9 w-9 place-items-center rounded-md bg-ink text-paper disabled:opacity-40"
             aria-label="Usar personalizado"
           >
-            <Check size={14} />
+            <Check size={15} />
           </button>
         </div>
 
         {isSwapped && (
           <button
             onClick={() => { onReset(); onClose() }}
-            className="mb-2 flex w-full items-center justify-center gap-1 rounded-md border border-line py-1.5 text-[11px] font-semibold text-muted"
+            className="mb-2.5 flex w-full items-center justify-center gap-1 rounded-md border border-line py-2 text-[11px] font-semibold text-muted"
           >
             <RotateCcw size={11} /> Restaurar original
           </button>
@@ -75,18 +90,18 @@ export default function SwapModal({ entry, currentName, isSwapped, onClose, onSw
 function SwapGroup({ title, items, current, onPick }) {
   if (!items.length) return null
   return (
-    <div className="mb-1">
-      <p className="mb-1 mt-2 text-[9px] font-semibold uppercase tracking-[.08em] text-faint">
+    <div className="mb-1.5">
+      <p className="mb-1.5 mt-3 text-[9px] font-semibold uppercase tracking-[.08em] text-faint">
         {title}
       </p>
-      <ul className="space-y-0.5">
+      <ul className="space-y-1">
         {items.map((it) => {
           const active = it.name === current
           return (
             <li key={it.name}>
               <button
                 onClick={() => onPick(it.name)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left text-[12px] ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-left text-[12.5px] ${
                   active ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink'
                 }`}
               >

@@ -7,9 +7,9 @@ import {
   RadarChart,
   ResponsiveContainer,
 } from 'recharts'
-import { Plus, Target, Trash2 } from 'lucide-react'
+import { Minus, Plus, Target, TrendingDown, TrendingUp, Trash2 } from 'lucide-react'
 import { useApp } from '../store/AppContext.jsx'
-import { projectTarget, radarData } from '../lib/analytics.js'
+import { bodyweightSeries, projectTarget, radarData } from '../lib/analytics.js'
 import { prettyDate, round1, todayISO } from '../lib/calc.js'
 import { useThemeColors } from '../hooks/useThemeColors.js'
 import { Card, Empty, Field, SectionTitle } from '../components/ui.jsx'
@@ -36,11 +36,12 @@ export default function MeasurementsView() {
   const latest = measurements[0]
 
   return (
-    <div className="mx-auto min-h-screen max-w-app px-3 pt-4">
-      <header className="mb-3">
+    <div className="mx-auto min-h-screen max-w-app px-3.5 pt-5">
+      <header className="mb-4">
         <h1 className="text-[20px] font-bold leading-tight tracking-[-.02em]">Mediciones</h1>
       </header>
 
+      <SummaryCard measurements={state.measurements} />
       <GoalCard />
       <NewMeasurement latest={latest} onSave={(m) => dispatch({ type: 'ADD_MEASUREMENT', measurement: m })} />
       <RadarCard measurements={state.measurements} />
@@ -49,12 +50,70 @@ export default function MeasurementsView() {
       {measurements.length === 0 ? (
         <Empty icon={Target} title="Sin mediciones" text="Cargá tu primera medición para ver proyecciones." />
       ) : (
-        <ul className="space-y-2 pb-4">
+        <ul className="space-y-2.5 pb-5">
           {measurements.map((m) => (
             <HistoryRow key={m.id} m={m} onDelete={() => dispatch({ type: 'DELETE_MEASUREMENT', id: m.id })} />
           ))}
         </ul>
       )}
+    </div>
+  )
+}
+
+// ---------- Resumen: peso actual + cambios, en lenguaje simple ----------
+function SummaryCard({ measurements }) {
+  const series = useMemo(() => bodyweightSeries(measurements), [measurements])
+  if (series.length === 0) {
+    return (
+      <Card className="mb-4 p-4 text-center">
+        <p className="text-[12px] text-muted">Cargá tu peso para ver un resumen simple acá.</p>
+      </Card>
+    )
+  }
+
+  const last = series[series.length - 1]
+  const prev = series.length > 1 ? series[series.length - 2] : null
+  const first = series[0]
+  const deltaPrev = prev ? round1(last.weight - prev.weight) : null
+  const deltaTotal = first && first !== last ? round1(last.weight - first.weight) : null
+
+  return (
+    <Card className="mb-4 p-4">
+      <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-accent">Peso actual</p>
+      <div className="mt-1 flex items-end gap-2">
+        <span className="mono text-[32px] font-bold leading-none tabnums">{round1(last.weight)}</span>
+        <span className="mb-1 text-[13px] text-muted">kg</span>
+      </div>
+      <p className="mt-1 text-[11px] text-faint">Última medición: {prettyDate(last.date)}</p>
+
+      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line-soft pt-3">
+        <ChangeChip label="Vs. anterior" delta={deltaPrev} />
+        <ChangeChip label="Desde el inicio" delta={deltaTotal} />
+      </div>
+    </Card>
+  )
+}
+
+function ChangeChip({ label, delta }) {
+  if (delta == null) {
+    return (
+      <div className="rounded-lg border border-line-soft bg-paper px-2.5 py-2">
+        <p className="text-[9.5px] font-semibold uppercase tracking-[.06em] text-faint">{label}</p>
+        <p className="mono mt-0.5 text-[14px] text-faint">—</p>
+      </div>
+    )
+  }
+  const isUp = delta > 0
+  const isFlat = delta === 0
+  const Icon = isFlat ? Minus : isUp ? TrendingUp : TrendingDown
+  return (
+    <div className="rounded-lg border border-line-soft bg-paper px-2.5 py-2">
+      <p className="text-[9.5px] font-semibold uppercase tracking-[.06em] text-faint">{label}</p>
+      <p className="mono mt-0.5 flex items-center gap-1 text-[14px] font-medium tabnums text-ink">
+        <Icon size={12} className="text-accent" />
+        {isUp ? '+' : ''}
+        {delta} kg
+      </p>
     </div>
   )
 }
@@ -68,10 +127,10 @@ function GoalCard() {
   )
 
   return (
-    <Card className="mb-3 p-3">
-      <SectionTitle eyebrow="Análisis predictivo" title="Objetivo de peso" />
+    <Card className="mb-4 p-4">
+      <SectionTitle eyebrow="Análisis predictivo" title="Objetivo de peso" description="Definí una meta y te decimos cuándo la vas a alcanzar según tu ritmo actual." />
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-1.5">
+        <div className="flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-2">
           <Target size={14} className="text-accent" />
           <input
             inputMode="decimal"
@@ -137,29 +196,29 @@ function NewMeasurement({ latest, onSave }) {
   }
 
   return (
-    <Card className="mb-3 overflow-hidden">
+    <Card className="mb-4 overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between px-3 py-2.5 text-left"
+        className="flex w-full items-center justify-between px-3.5 py-3 text-left"
       >
-        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-accent">
+        <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-accent">
           <Plus size={14} /> Nueva medición
         </span>
         <span className="text-faint text-[10px]">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
-        <div className="border-t border-line-soft p-3">
-          <div className="mb-2">
+        <div className="border-t border-line-soft p-3.5">
+          <div className="mb-2.5">
             <Field label="Fecha">
               <input
                 type="date"
                 value={form.date}
                 onChange={(e) => set('date', e.target.value)}
-                className="h-8 w-full px-2 text-[12px]"
+                className="h-9 w-full px-2.5 text-[12.5px]"
               />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {FIELDS.map((f) => (
               <Field key={f.key} label={`${f.label} (${f.unit})`}>
                 <input
@@ -167,14 +226,14 @@ function NewMeasurement({ latest, onSave }) {
                   value={form[f.key] ?? ''}
                   onChange={(e) => set(f.key, e.target.value)}
                   placeholder={latest?.[f.key] ? String(latest[f.key]) : '–'}
-                  className="mono h-8 w-full px-2 text-center text-[13px] tabnums"
+                  className="mono h-9 w-full px-2.5 text-center text-[13.5px] tabnums"
                 />
               </Field>
             ))}
           </div>
           <button
             onClick={save}
-            className="mt-3 w-full rounded-lg bg-ink py-2 text-[12px] font-semibold text-paper active:scale-[.99]"
+            className="mt-3.5 w-full rounded-lg bg-ink py-2.5 text-[12.5px] font-semibold text-paper active:scale-[.99]"
           >
             Guardar
           </button>
@@ -189,8 +248,8 @@ function RadarCard({ measurements }) {
   const data = useMemo(() => radarData(measurements), [measurements])
 
   return (
-    <Card className="mb-3 p-3">
-      <SectionTitle eyebrow="Radar" title="Equilibrio físico" />
+    <Card className="mb-4 p-4">
+      <SectionTitle eyebrow="Radar" title="Equilibrio físico" description="Compará tu tren superior (hombros, pecho, brazos) con el inferior (piernas, cadera)." />
       {!data ? (
         <Empty icon={Target} title="Sin medidas" text="Cargá medidas antropométricas para ver el radar." />
       ) : (
@@ -208,14 +267,14 @@ function RadarCard({ measurements }) {
               </RadarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-line-soft pt-2 text-[11px]">
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-line-soft pt-2.5 text-[11px]">
             <div className="flex items-center gap-2">
               <Legend color={c.accent} label="Actual" />
               {data.hasBaseline && <Legend color={c.faint} label="Inicial" />}
             </div>
             {data.ratio && (
               <span className="text-muted">
-                Sup/inf: <b className="mono text-ink">{round1(data.ratio)}</b>
+                Superior/inferior: <b className="mono text-ink">{round1(data.ratio)}</b>
               </span>
             )}
           </div>
@@ -238,7 +297,7 @@ function HistoryRow({ m, onDelete }) {
   const fields = FIELDS.filter((f) => m[f.key] !== undefined && m[f.key] !== '')
   const w = m.weight
   return (
-    <Card className="p-2.5">
+    <Card className="p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-[12px] font-semibold">{prettyDate(m.date)}</p>
@@ -258,7 +317,7 @@ function HistoryRow({ m, onDelete }) {
         </button>
       </div>
       {fields.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1 border-t border-line-soft pt-2">
+        <div className="mt-2 flex flex-wrap gap-1.5 border-t border-line-soft pt-2">
           {fields
             .filter((f) => f.key !== 'weight')
             .map((f) => (

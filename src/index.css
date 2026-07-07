@@ -67,7 +67,7 @@
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
   }
   input,
   select,
@@ -125,8 +125,12 @@
 }
 
 @layer components {
+  /* Sin fill-mode "forwards/both": un fill persistente sobre `transform`
+     convertiria este elemento en containing block permanente de sus
+     descendientes `position: fixed` (p.ej. el SwapModal), rompiendo su
+     posicionamiento respecto al viewport. */
   .animate-fade {
-    animation: fade 0.35s ease both;
+    animation: fade 0.35s ease;
   }
   /* Barras translucidas con blur (Tailwind no genera alfa sobre var()). */
   .bar-blur {

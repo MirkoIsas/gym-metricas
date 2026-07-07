@@ -450,10 +450,15 @@ export function allEntries(days = DAYS) {
 }
 
 // Bloques de un dia (ejercicios fijos + custom) aplicando el orden guardado.
-// `custom` = array de ejercicios personalizados de ese dia; `order` = lista de ids.
-export function dayBlocks(day, custom = [], order = null) {
+// `custom` = array de ejercicios personalizados de ese dia; `order` = lista de ids;
+// `removed` = ids de ejercicios fijos ocultados por el usuario.
+export function dayBlocks(day, custom = [], order = null, removed = []) {
   const customBlocks = custom.map((c) => ({ kind: 'single', custom: true, ...c }))
-  const all = [...day.exercises, ...customBlocks]
+  let all = [...day.exercises, ...customBlocks]
+  if (removed && removed.length) {
+    const hidden = new Set(removed)
+    all = all.filter((b) => !hidden.has(b.id))
+  }
   if (!order || !order.length) return all
   const byId = new Map(all.map((b) => [b.id, b]))
   const ordered = []

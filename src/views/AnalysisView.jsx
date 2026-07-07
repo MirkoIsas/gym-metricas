@@ -33,8 +33,8 @@ export default function AnalysisView() {
   const { state } = useApp()
   const { days } = useRoutine()
   return (
-    <div className="mx-auto min-h-screen max-w-app px-3 pt-4">
-      <header className="mb-3">
+    <div className="mx-auto min-h-screen max-w-app px-3.5 pt-5">
+      <header className="mb-4">
         <h1 className="text-[20px] font-bold leading-tight tracking-[-.02em]">Progreso</h1>
       </header>
 
@@ -42,7 +42,7 @@ export default function AnalysisView() {
       <ProgressCard logs={state.logs} measurements={state.measurements} custom={state.customExercises} days={days} />
       <VolumeCard logs={state.logs} index={buildEntryIndex(days, state.customExercises)} />
       <OverloadCard logs={state.logs} days={days} />
-      <div className="pb-4" />
+      <div className="pb-5" />
     </div>
   )
 }
@@ -53,15 +53,15 @@ function RecoveryCard({ logs }) {
   const trained7 = last7.Entreno + last7.Cardio
 
   return (
-    <Card className="mb-3 p-3">
-      <SectionTitle title="Recuperación" />
-      <div className="grid grid-cols-3 gap-1.5">
+    <Card className="mb-4 p-3.5">
+      <SectionTitle title="Recuperación" description="Cuántos días entrenaste vs. descansaste últimamente." />
+      <div className="grid grid-cols-3 gap-2">
         <Kpi value={last7.Entreno} label="Entrenos 7d" tone="ink" />
         <Kpi value={last7.Cardio} label="Cardio 7d" tone="accent" />
         <Kpi value={last7.Rest} label="Rest 7d" tone="muted" />
       </div>
-      <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-line-soft bg-paper px-2 py-2 text-[11px]">
-        <Flame size={13} className="shrink-0 text-accent" />
+      <div className="mt-2.5 flex items-center gap-2 rounded-lg border border-line-soft bg-paper px-2.5 py-2.5 text-[11.5px]">
+        <Flame size={14} className="shrink-0 text-accent" />
         {restSince == null ? (
           <span className="text-muted">Sin entrenamientos registrados.</span>
         ) : restSince === 0 ? (
@@ -72,8 +72,8 @@ function RecoveryCard({ logs }) {
           </span>
         )}
       </div>
-      <p className="mt-1.5 text-[10px] text-faint">
-        30d · {last30.Entreno} entrenos · {last30.Cardio} cardio · {last30.Rest} descansos
+      <p className="mt-2 text-[10px] text-faint">
+        Últimos 30 días · {last30.Entreno} entrenos · {last30.Cardio} cardio · {last30.Rest} descansos
       </p>
     </Card>
   )
@@ -88,7 +88,7 @@ function overloadHint(trained7) {
 function Kpi({ value, label, tone }) {
   const tones = { ink: 'text-ink', accent: 'text-accent', muted: 'text-muted' }
   return (
-    <div className="rounded-lg border border-line-soft bg-paper px-2 py-2 text-center">
+    <div className="rounded-lg border border-line-soft bg-paper px-2 py-2.5 text-center">
       <div className={`mono text-[20px] font-medium leading-none tabnums ${tones[tone]}`}>{value}</div>
       <div className="mt-1 text-[8px] font-semibold uppercase tracking-[.06em] text-faint">
         {label}
@@ -116,12 +116,12 @@ function ProgressCard({ logs, measurements, custom, days }) {
   const metricLabel = isBw ? 'Peso (kg)' : '1RM est. (kg)'
 
   return (
-    <Card className="mb-3 p-3">
-      <SectionTitle title="Evolución" />
+    <Card className="mb-4 p-3.5">
+      <SectionTitle title="Evolución" description="Cómo cambió tu fuerza o tu peso corporal con el tiempo." />
       <select
         value={sel}
         onChange={(e) => setSel(e.target.value)}
-        className="mb-2 h-8 w-full px-2 text-[12px]"
+        className="mb-2.5 h-9 w-full px-2.5 text-[12.5px]"
       >
         {options.map((o) => (
           <option key={o.id} value={o.id}>
@@ -166,7 +166,7 @@ function ProgressCard({ logs, measurements, custom, days }) {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-1 text-center text-[10px] text-faint">{metricLabel}</p>
+          <p className="mt-1.5 text-center text-[10px] text-faint">{metricLabel}</p>
         </>
       )}
     </Card>
@@ -186,8 +186,8 @@ function VolumeCard({ logs, index }) {
   const total = data.reduce((a, d) => a + d.value, 0)
 
   return (
-    <Card className="mb-3 p-3">
-      <SectionTitle title="Volumen por músculo" />
+    <Card className="mb-4 p-3.5">
+      <SectionTitle title="Volumen por músculo" description="Qué grupos musculares trabajaste más en el período elegido." />
       <Segmented
         options={RANGE_OPTS.map((o) => ({ value: String(o.value), label: o.label }))}
         value={String(range)}
@@ -195,11 +195,11 @@ function VolumeCard({ logs, index }) {
         size="sm"
       />
       {data.length === 0 ? (
-        <div className="mt-2">
+        <div className="mt-2.5">
           <Empty icon={BarChart3} title="Sin volumen" text="Cargá peso y reps para ver el reparto." />
         </div>
       ) : (
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2.5 flex items-center gap-2.5">
           <div className="h-[150px] w-[130px] shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -230,7 +230,7 @@ function VolumeCard({ logs, index }) {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <ul className="min-w-0 flex-1 space-y-1">
+          <ul className="min-w-0 flex-1 space-y-1.5">
             {data.map((d) => (
               <li key={d.key} className="flex items-center gap-1.5 text-[11px]">
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: muscleColor(d.key) }} />
@@ -251,24 +251,24 @@ function OverloadCard({ logs, days }) {
   const rows = useMemo(() => progressiveOverload(logs, days), [logs, days])
 
   return (
-    <Card className="mb-3 p-3">
-      <SectionTitle title="Sobrecarga progresiva" />
+    <Card className="mb-4 p-3.5">
+      <SectionTitle title="Sobrecarga progresiva" description="Cuánto subió tu peso máximo, semana a semana, en los ejercicios clave." />
       {rows.length === 0 ? (
         <Empty icon={Activity} title="Sin datos" text="Registrá ejercicios clave en varias semanas." />
       ) : (
         <div className="overflow-hidden rounded-lg border border-line-soft">
-          <div className="grid grid-cols-[1fr_56px_56px] bg-paper px-2 py-1.5 text-[8px] font-semibold uppercase tracking-[.06em] text-faint">
+          <div className="grid grid-cols-[1fr_64px_64px] bg-paper px-2.5 py-2 text-[8px] font-semibold uppercase tracking-[.06em] text-faint">
             <span>Ejercicio</span>
-            <span className="text-right">Top kg</span>
-            <span className="text-right">Δ sem</span>
+            <span className="text-right">Peso máx</span>
+            <span className="text-right">Cambio</span>
           </div>
           <ul>
             {rows.map((r) => (
               <li
                 key={r.id}
-                className="grid grid-cols-[1fr_56px_56px] items-center border-t border-line-soft px-2 py-2"
+                className="grid grid-cols-[1fr_64px_64px] items-center border-t border-line-soft px-2.5 py-2.5"
               >
-                <div className="min-w-0 pr-1">
+                <div className="min-w-0 pr-1.5">
                   <p className="truncate text-[12px] font-medium leading-tight">{r.name}</p>
                   <p className="text-[9px] uppercase tracking-[.04em] text-faint">
                     {MUSCLES[r.muscle]?.label} · {r.weeks.length} sem

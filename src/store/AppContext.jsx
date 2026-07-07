@@ -112,14 +112,21 @@ function reducer(state, action) {
         order: order ? { ...state.order, [dayId]: order } : state.order,
       }
     }
-    case 'DELETE_CUSTOM_EXERCISE': {
-      const { dayId, id } = action
-      const list = (state.customExercises[dayId] || []).filter((e) => e.id !== id)
-      const customExercises = { ...state.customExercises, [dayId]: list }
+    case 'DELETE_EXERCISE': {
+      const { dayId, id, isCustom } = action
       const order = state.order[dayId]
         ? { ...state.order, [dayId]: state.order[dayId].filter((x) => x !== id) }
         : state.order
-      return { ...state, customExercises, order }
+      if (isCustom) {
+        const list = (state.customExercises[dayId] || []).filter((e) => e.id !== id)
+        return { ...state, customExercises: { ...state.customExercises, [dayId]: list }, order }
+      }
+      const already = state.removed[dayId] || []
+      if (already.includes(id)) return state
+      return { ...state, removed: { ...state.removed, [dayId]: [...already, id] }, order }
+    }
+    case 'RESTORE_REMOVED_EXERCISES': {
+      return { ...state, removed: {} }
     }
     case 'SET_ORDER': {
       return { ...state, order: { ...state.order, [action.dayId]: action.ids } }
@@ -130,6 +137,7 @@ function reducer(state, action) {
         routine: action.routine,
         customExercises: {},
         order: {},
+        removed: {},
         swaps: {},
       }
     }
@@ -139,6 +147,7 @@ function reducer(state, action) {
         routine: null,
         customExercises: {},
         order: {},
+        removed: {},
         swaps: {},
       }
     }

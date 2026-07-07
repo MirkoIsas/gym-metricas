@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   Download,
   FileSpreadsheet,
@@ -8,7 +8,6 @@ import {
   RotateCcw,
   ShieldCheck,
   Sun,
-  Timer,
   Trash2,
   Upload,
 } from 'lucide-react'
@@ -68,17 +67,22 @@ export default function SettingsView() {
     mediciones: state.measurements.length,
   }
 
+  const hasRemoved = useMemo(
+    () => Object.values(state.removed).some((arr) => arr && arr.length),
+    [state.removed]
+  )
+
   const setSetting = (patch) => dispatch({ type: 'SET_SETTINGS', patch })
 
   return (
-    <div className="mx-auto min-h-screen max-w-app px-3 pt-4">
-      <header className="mb-3">
+    <div className="mx-auto min-h-screen max-w-app px-3.5 pt-5">
+      <header className="mb-4">
         <h1 className="text-[20px] font-bold leading-tight tracking-[-.02em]">Ajustes</h1>
       </header>
 
       {msg && (
         <div
-          className={`mb-3 rounded-lg border px-2.5 py-2 text-[12px] ${
+          className={`mb-4 rounded-lg border px-3 py-2.5 text-[12px] ${
             msg.tone === 'err'
               ? 'border-line bg-surface text-ink'
               : 'border-accent bg-accent-soft text-accent'
@@ -88,7 +92,7 @@ export default function SettingsView() {
         </div>
       )}
 
-      <Card className="mb-3 flex items-start gap-2 p-3">
+      <Card className="mb-4 flex items-start gap-2.5 p-3.5">
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-accent" />
         <p className="text-[11px] leading-snug text-muted">
           Todos tus datos viven solo en este dispositivo. Nada se sube a ningún servidor.
@@ -96,45 +100,58 @@ export default function SettingsView() {
       </Card>
 
       {/* Rutina */}
-      <Card className="mb-3 p-3">
+      <Card className="mb-4 p-3.5">
         <SectionTitle title="Rutina" />
-        <p className="mb-2 text-[11px] text-muted">
+        <p className="mb-2.5 text-[11px] text-muted">
           Activa: <b className="text-ink">{routineName}</b>
           {isCustom && ' (importada)'}
         </p>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={() => exportRoutineCSV(days, state.customExercises)}
-            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+            onClick={() => exportRoutineCSV(days, state.customExercises, state.removed)}
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
           >
-            <FileSpreadsheet size={16} className="text-accent" />
+            <FileSpreadsheet size={17} className="text-accent" />
             <span className="text-[10.5px] font-semibold">Excel (CSV)</span>
           </button>
           <button
-            onClick={() => exportRoutineJSON(days, state.customExercises, routineName)}
-            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+            onClick={() => exportRoutineJSON(days, state.customExercises, routineName, state.removed)}
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
           >
-            <FileText size={16} className="text-accent" />
+            <FileText size={17} className="text-accent" />
             <span className="text-[10.5px] font-semibold">Exportar JSON</span>
           </button>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
           <button
             onClick={() => routineRef.current?.click()}
-            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
           >
-            <Upload size={16} className="text-accent" />
+            <Upload size={17} className="text-accent" />
             <span className="text-[10.5px] font-semibold">Importar rutina</span>
           </button>
           <button
             onClick={downloadRoutineTemplate}
-            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
           >
-            <Download size={16} className="text-accent" />
+            <Download size={17} className="text-accent" />
             <span className="text-[10.5px] font-semibold">Plantilla JSON</span>
           </button>
         </div>
         <input ref={routineRef} type="file" accept="application/json,.json" hidden onChange={onImportRoutine} />
+
+        {hasRemoved && (
+          <button
+            onClick={() => {
+              dispatch({ type: 'RESTORE_REMOVED_EXERCISES' })
+              flash('Ejercicios eliminados restaurados.')
+            }}
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[11px] font-semibold text-muted active:scale-[.99]"
+          >
+            <RotateCcw size={12} /> Restaurar ejercicios eliminados
+          </button>
+        )}
+
         {isCustom && (
           <button
             onClick={() => {
@@ -143,7 +160,7 @@ export default function SettingsView() {
                 flash('Rutina original restaurada.')
               }
             }}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[11px] font-semibold text-muted active:scale-[.99]"
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[11px] font-semibold text-muted active:scale-[.99]"
           >
             <RotateCcw size={12} /> Restaurar rutina original
           </button>
@@ -151,34 +168,34 @@ export default function SettingsView() {
       </Card>
 
       {/* Backup / Restore */}
-      <Card className="mb-3 p-3">
+      <Card className="mb-4 p-3.5">
         <SectionTitle title="Backup & Restore" />
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => downloadBackup(state)}
-            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
           >
-            <Download size={16} className="text-accent" />
+            <Download size={17} className="text-accent" />
             <span className="text-[10.5px] font-semibold">Descargar JSON</span>
           </button>
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex flex-col items-center gap-1 rounded-lg border border-line bg-paper px-2 py-3 active:scale-[.98]"
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
           >
-            <Upload size={16} className="text-accent" />
+            <Upload size={17} className="text-accent" />
             <span className="text-[10.5px] font-semibold">Importar JSON</span>
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         </div>
-        <p className="mt-1.5 text-[10px] text-faint">
+        <p className="mt-2 text-[10px] text-faint">
           {counts.sesiones} sesiones · {counts.mediciones} mediciones
         </p>
       </Card>
 
       {/* Timer */}
-      <Card className="mb-3 p-3">
+      <Card className="mb-4 p-3.5">
         <SectionTitle title="Descansos" />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <Field label="Grande (seg)">
             <RestInput
               value={state.settings.restBig}
@@ -195,7 +212,7 @@ export default function SettingsView() {
       </Card>
 
       {/* Tema */}
-      <Card className="mb-3 p-3">
+      <Card className="mb-4 p-3.5">
         <SectionTitle title="Tema" />
         <Segmented
           options={[
@@ -210,7 +227,7 @@ export default function SettingsView() {
       </Card>
 
       {/* Reset */}
-      <Card className="mb-3 p-3">
+      <Card className="mb-4 p-3.5">
         <button
           onClick={() => {
             if (confirm('Esto borra TODOS los datos. ¿Seguro?')) {
@@ -218,13 +235,13 @@ export default function SettingsView() {
               flash('Datos borrados.')
             }
           }}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[11px] font-semibold text-muted active:scale-[.99]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[11px] font-semibold text-muted active:scale-[.99]"
         >
           <Trash2 size={13} /> Borrar todos los datos
         </button>
       </Card>
 
-      <p className="pb-4 text-center text-[10px] text-faint">
+      <p className="pb-5 text-center text-[10px] text-faint">
         Rutina · PWA local · v3.0
       </p>
     </div>
@@ -240,14 +257,14 @@ function RestInput({ value, onChange }) {
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
-        className="mono h-8 w-full px-2 text-center text-[14px] tabnums"
+        className="mono h-9 w-full px-2 text-center text-[14.5px] tabnums"
       />
-      <div className="mt-1 flex flex-wrap gap-0.5">
+      <div className="mt-1.5 flex flex-wrap gap-1">
         {PRESETS.map((p) => (
           <button
             key={p}
             onClick={() => onChange(p)}
-            className={`rounded border px-1 py-0.5 text-[9px] font-semibold ${
+            className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold ${
               value === p ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
             }`}
           >

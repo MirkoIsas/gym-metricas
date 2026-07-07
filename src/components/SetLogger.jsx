@@ -2,8 +2,6 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useApp } from '../store/AppContext.jsx'
 import { best1RM, doneSets, exerciseVolume, fmtVolume, round1 } from '../lib/calc.js'
 
-const RPE_OPTIONS = ['', 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
-
 export default function SetLogger({ date, dayId, entry }) {
   const { state, dispatch } = useApp()
   const session = state.logs[date]
@@ -23,17 +21,14 @@ export default function SetLogger({ date, dayId, entry }) {
   const done = doneSets(sets)
 
   return (
-    <div className="mt-2">
-      <div className="grid grid-cols-[18px_1fr_1fr_60px_22px] items-center gap-1.5 px-0.5 pb-1">
-        <span className="text-[8px] font-semibold uppercase tracking-[.06em] text-faint">#</span>
-        <span className="text-[8px] font-semibold uppercase tracking-[.06em] text-faint">
+    <div className="mt-2.5">
+      <div className="grid grid-cols-[22px_1fr_1fr_26px] items-center gap-2 px-0.5 pb-1.5">
+        <span className="text-[8.5px] font-semibold uppercase tracking-[.06em] text-faint">#</span>
+        <span className="text-[8.5px] font-semibold uppercase tracking-[.06em] text-faint">
           {isTime ? 'Carga' : 'Peso'}
         </span>
-        <span className="text-[8px] font-semibold uppercase tracking-[.06em] text-faint">
+        <span className="text-[8.5px] font-semibold uppercase tracking-[.06em] text-faint">
           {isTime ? 'Seg' : 'Reps'}
-        </span>
-        <span className="text-center text-[8px] font-semibold uppercase tracking-[.06em] text-faint">
-          RPE
         </span>
         <span />
       </div>
@@ -44,41 +39,30 @@ export default function SetLogger({ date, dayId, entry }) {
         return (
           <div
             key={i}
-            className="grid grid-cols-[18px_1fr_1fr_60px_22px] items-center gap-1.5 py-0.5"
+            className="grid grid-cols-[22px_1fr_1fr_26px] items-center gap-2 py-1"
           >
-            <span className="mono text-center text-[11px] text-faint tabnums">{i + 1}</span>
+            <span className="mono text-center text-[11.5px] text-faint tabnums">{i + 1}</span>
             <input
               inputMode="decimal"
               placeholder="–"
               value={s.weight ?? ''}
               onChange={(e) => setField(i, 'weight', e.target.value)}
-              className="mono h-8 w-full px-1.5 text-center text-[13px] tabnums"
+              className="mono h-9 w-full px-2 text-center text-[14px] tabnums"
             />
             <input
               inputMode="numeric"
               placeholder={isTime ? '60' : '–'}
               value={s.reps ?? ''}
               onChange={(e) => setField(i, 'reps', e.target.value)}
-              className="mono h-8 w-full px-1.5 text-center text-[13px] tabnums"
+              className="mono h-9 w-full px-2 text-center text-[14px] tabnums"
             />
-            <select
-              value={s.rpe ?? ''}
-              onChange={(e) => setField(i, 'rpe', e.target.value)}
-              className="mono h-8 w-full px-0.5 text-center text-[12px] tabnums text-muted"
-            >
-              {RPE_OPTIONS.map((o) => (
-                <option key={o} value={o}>
-                  {o === '' ? '–' : o}
-                </option>
-              ))}
-            </select>
             {exists ? (
               <button
                 onClick={() => removeRow(i)}
-                className="grid h-7 w-[22px] place-items-center rounded text-faint active:text-accent"
+                className="grid h-8 w-[26px] place-items-center rounded text-faint active:text-accent"
                 aria-label="Quitar serie"
               >
-                <Trash2 size={12} />
+                <Trash2 size={13} />
               </button>
             ) : (
               <span />
@@ -87,12 +71,12 @@ export default function SetLogger({ date, dayId, entry }) {
         )
       })}
 
-      <div className="mt-1.5 flex items-center justify-between gap-2">
+      <div className="mt-2 flex items-center justify-between gap-2">
         <button
           onClick={addRow}
-          className="flex items-center gap-1 rounded-md border border-line px-2 py-1 text-[10px] font-semibold text-muted active:scale-95"
+          className="flex items-center gap-1 rounded-md border border-line px-2.5 py-1.5 text-[10.5px] font-semibold text-muted active:scale-95"
         >
-          <Plus size={11} /> Serie
+          <Plus size={12} /> Serie
         </button>
         <div className="flex items-center gap-3">
           <Metric label="Vol" value={`${fmtVolume(volume)}`} unit="kg" />
@@ -107,7 +91,7 @@ export default function SetLogger({ date, dayId, entry }) {
 function Metric({ label, value, unit }) {
   return (
     <div className="text-right">
-      <div className="mono text-[12px] font-medium leading-none tabnums">
+      <div className="mono text-[12.5px] font-medium leading-none tabnums">
         {value}
         {unit && <span className="ml-0.5 text-[9px] text-faint">{unit}</span>}
       </div>

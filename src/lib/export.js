@@ -1,4 +1,4 @@
-import { MUSCLES, allEntries, entriesOfDay, dayBlocks } from '../data/routine.js'
+import { MUSCLES, dayBlocks } from '../data/routine.js'
 
 function download(blob, filename) {
   const url = URL.createObjectURL(blob)
@@ -11,7 +11,7 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function exportRoutineCSV(days, customExercises = {}) {
+export function exportRoutineCSV(days, customExercises = {}, removed = {}) {
   const rows = [['Día', 'Ejercicio', 'Músculo', 'Series', 'Reps', 'Tipo'].join(',')]
   for (const d of days) {
     if (d.type === 'rest') {
@@ -19,7 +19,7 @@ export function exportRoutineCSV(days, customExercises = {}) {
       continue
     }
     const custom = customExercises[d.id] || []
-    const blocks = dayBlocks(d, custom)
+    const blocks = dayBlocks(d, custom, null, removed[d.id])
     for (const ex of blocks) {
       if (ex.kind === 'superset') {
         for (const m of ex.moves) {
@@ -37,7 +37,7 @@ export function exportRoutineCSV(days, customExercises = {}) {
   download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'rutina.csv')
 }
 
-export function exportRoutineJSON(days, customExercises = {}, routineName = 'Mi rutina') {
+export function exportRoutineJSON(days, customExercises = {}, routineName = 'Mi rutina', removed = {}) {
   const out = {
     name: routineName,
     days: days.map((d) => {
@@ -45,7 +45,7 @@ export function exportRoutineJSON(days, customExercises = {}, routineName = 'Mi 
         return { dow: d.dow, label: d.label, short: d.short, type: 'rest', restTitle: d.restTitle, restText: d.restText, restPill: d.restPill }
       }
       const custom = customExercises[d.id] || []
-      const blocks = dayBlocks(d, custom)
+      const blocks = dayBlocks(d, custom, null, removed[d.id])
       const exercises = blocks
         .filter((b) => b.kind !== 'superset')
         .map((ex) => ({ name: ex.name, muscle: ex.muscle, series: ex.series, reps: ex.reps, size: ex.size, key: ex.key || false }))

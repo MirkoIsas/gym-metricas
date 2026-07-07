@@ -9,9 +9,9 @@ export function Card({ className = '', children, ...rest }) {
   )
 }
 
-export function SectionTitle({ eyebrow, title, action }) {
+export function SectionTitle({ eyebrow, title, description, action }) {
   return (
-    <div className="mb-2 flex items-end justify-between gap-2">
+    <div className="mb-3 flex items-end justify-between gap-2">
       <div>
         {eyebrow && (
           <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-[.12em] text-accent">
@@ -19,6 +19,7 @@ export function SectionTitle({ eyebrow, title, action }) {
           </p>
         )}
         <h2 className="text-[15px] font-bold leading-tight tracking-[-.01em]">{title}</h2>
+        {description && <p className="mt-0.5 text-[11px] leading-snug text-muted">{description}</p>}
       </div>
       {action}
     </div>

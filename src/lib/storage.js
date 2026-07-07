@@ -14,6 +14,7 @@ export const defaultState = () => ({
   swaps: {}, // { entryId: { name } }  (el grupo muscular se conserva)
   customExercises: {}, // { dayId: [{ id, name, muscle, series, reps, size, custom:true }] }
   order: {}, // { dayId: [blockId, ...] }  orden personalizado de ejercicios
+  removed: {}, // { dayId: [blockId, ...] }  ejercicios fijos ocultados por el usuario
   routine: null, // null = rutina default, o { name, days, weekdayMap }
   settings: { restBig: 150, restSmall: 90, theme: 'auto' },
 })
@@ -55,6 +56,7 @@ export function migrate(data) {
         ? data.customExercises
         : base.customExercises,
     order: data.order && typeof data.order === 'object' ? data.order : base.order,
+    removed: data.removed && typeof data.removed === 'object' ? data.removed : base.removed,
     routine: data.routine || null,
     settings: { ...base.settings, ...(data.settings || {}) },
   }
@@ -74,6 +76,7 @@ export function buildBackup(state) {
       swaps: state.swaps,
       customExercises: state.customExercises,
       order: state.order,
+      removed: state.removed,
       routine: state.routine,
       settings: state.settings,
     },
