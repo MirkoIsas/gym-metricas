@@ -6,6 +6,7 @@ import {
   Monitor,
   Moon,
   RotateCcw,
+  Settings2,
   ShieldCheck,
   Sun,
   Trash2,
@@ -16,7 +17,7 @@ import { useRoutine } from '../hooks/useRoutine.js'
 import { processUploadedRoutine } from '../data/routine.js'
 import { downloadBackup, readBackupFile } from '../lib/storage.js'
 import { exportRoutineCSV, exportRoutineJSON, downloadRoutineTemplate } from '../lib/export.js'
-import { Card, Field, SectionTitle, Segmented } from '../components/ui.jsx'
+import { Card, Field, Hero, SectionTitle, Segmented } from '../components/ui.jsx'
 
 export default function SettingsView() {
   const { state, dispatch } = useApp()
@@ -75,16 +76,20 @@ export default function SettingsView() {
   const setSetting = (patch) => dispatch({ type: 'SET_SETTINGS', patch })
 
   return (
-    <div className="mx-auto min-h-screen max-w-app px-3.5 pt-5">
-      <header className="mb-4">
-        <h1 className="text-[20px] font-bold leading-tight tracking-[-.02em]">Ajustes</h1>
-      </header>
+    <div className="mx-auto min-h-screen max-w-app px-3.5 pt-4">
+      <Hero
+        eyebrow="Ajustes"
+        title="Tu configuración"
+        subtitle="Rutina, descansos, tema y tus datos — todo local, todo tuyo."
+        icon={Settings2}
+        tone="warm"
+      />
 
       {msg && (
         <div
-          className={`mb-4 rounded-lg border px-3 py-2.5 text-[12px] ${
+          className={`mb-4 rounded-xl border px-3 py-2.5 text-[12px] font-medium ${
             msg.tone === 'err'
-              ? 'border-line bg-surface text-ink'
+              ? 'border-danger bg-danger-soft text-danger'
               : 'border-accent bg-accent-soft text-accent'
           }`}
         >
@@ -93,8 +98,8 @@ export default function SettingsView() {
       )}
 
       <Card className="mb-4 flex items-start gap-2.5 p-3.5">
-        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-accent" />
-        <p className="text-[11px] leading-snug text-muted">
+        <ShieldCheck size={17} className="mt-0.5 shrink-0 text-success" />
+        <p className="text-[11.5px] leading-snug text-muted">
           Todos tus datos viven solo en este dispositivo. Nada se sube a ningún servidor.
         </p>
       </Card>
@@ -102,41 +107,17 @@ export default function SettingsView() {
       {/* Rutina */}
       <Card className="mb-4 p-3.5">
         <SectionTitle title="Rutina" />
-        <p className="mb-2.5 text-[11px] text-muted">
+        <p className="mb-2.5 text-[11.5px] text-muted">
           Activa: <b className="text-ink">{routineName}</b>
           {isCustom && ' (importada)'}
         </p>
         <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => exportRoutineCSV(days, state.customExercises, state.removed)}
-            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
-          >
-            <FileSpreadsheet size={17} className="text-accent" />
-            <span className="text-[10.5px] font-semibold">Excel (CSV)</span>
-          </button>
-          <button
-            onClick={() => exportRoutineJSON(days, state.customExercises, routineName, state.removed)}
-            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
-          >
-            <FileText size={17} className="text-accent" />
-            <span className="text-[10.5px] font-semibold">Exportar JSON</span>
-          </button>
+          <ActionButton icon={FileSpreadsheet} label="Excel (CSV)" tone="brand" onClick={() => exportRoutineCSV(days, state.customExercises, state.removed)} />
+          <ActionButton icon={FileText} label="Exportar JSON" tone="cool" onClick={() => exportRoutineJSON(days, state.customExercises, routineName, state.removed)} />
         </div>
         <div className="mt-2.5 grid grid-cols-2 gap-2">
-          <button
-            onClick={() => routineRef.current?.click()}
-            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
-          >
-            <Upload size={17} className="text-accent" />
-            <span className="text-[10.5px] font-semibold">Importar rutina</span>
-          </button>
-          <button
-            onClick={downloadRoutineTemplate}
-            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
-          >
-            <Download size={17} className="text-accent" />
-            <span className="text-[10.5px] font-semibold">Plantilla JSON</span>
-          </button>
+          <ActionButton icon={Upload} label="Importar rutina" tone="success" onClick={() => routineRef.current?.click()} />
+          <ActionButton icon={Download} label="Plantilla JSON" tone="warm" onClick={downloadRoutineTemplate} />
         </div>
         <input ref={routineRef} type="file" accept="application/json,.json" hidden onChange={onImportRoutine} />
 
@@ -146,7 +127,7 @@ export default function SettingsView() {
               dispatch({ type: 'RESTORE_REMOVED_EXERCISES' })
               flash('Ejercicios eliminados restaurados.')
             }}
-            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[11px] font-semibold text-muted active:scale-[.99]"
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-line py-2.5 text-[11px] font-bold text-muted active:scale-[.99]"
           >
             <RotateCcw size={12} /> Restaurar ejercicios eliminados
           </button>
@@ -160,7 +141,7 @@ export default function SettingsView() {
                 flash('Rutina original restaurada.')
               }
             }}
-            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[11px] font-semibold text-muted active:scale-[.99]"
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-line py-2.5 text-[11px] font-bold text-muted active:scale-[.99]"
           >
             <RotateCcw size={12} /> Restaurar rutina original
           </button>
@@ -171,20 +152,8 @@ export default function SettingsView() {
       <Card className="mb-4 p-3.5">
         <SectionTitle title="Backup & Restore" />
         <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => downloadBackup(state)}
-            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
-          >
-            <Download size={17} className="text-accent" />
-            <span className="text-[10.5px] font-semibold">Descargar JSON</span>
-          </button>
-          <button
-            onClick={() => fileRef.current?.click()}
-            className="flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper px-2 py-3.5 active:scale-[.98]"
-          >
-            <Upload size={17} className="text-accent" />
-            <span className="text-[10.5px] font-semibold">Importar JSON</span>
-          </button>
+          <ActionButton icon={Download} label="Descargar JSON" tone="brand" onClick={() => downloadBackup(state)} />
+          <ActionButton icon={Upload} label="Importar JSON" tone="cool" onClick={() => fileRef.current?.click()} />
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         </div>
         <p className="mt-2 text-[10px] text-faint">
@@ -235,7 +204,7 @@ export default function SettingsView() {
               flash('Datos borrados.')
             }
           }}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[11px] font-semibold text-muted active:scale-[.99]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-danger bg-danger-soft py-2.5 text-[11px] font-bold text-danger active:scale-[.99]"
         >
           <Trash2 size={13} /> Borrar todos los datos
         </button>
@@ -248,6 +217,30 @@ export default function SettingsView() {
   )
 }
 
+const TONE_GRAD = {
+  brand: 'linear-gradient(135deg, var(--grad-1), var(--grad-2))',
+  cool: 'linear-gradient(135deg, var(--grad-cool-1), var(--grad-cool-2))',
+  warm: 'linear-gradient(135deg, var(--grad-warm-1), var(--grad-warm-2))',
+  success: 'linear-gradient(135deg, var(--grad-success-1), var(--grad-success-2))',
+}
+
+function ActionButton({ icon: Icon, label, tone = 'brand', onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex flex-col items-center gap-2 rounded-xl border border-line bg-surface-2 px-2 py-4 active:scale-[.98]"
+    >
+      <span
+        className="grid h-9 w-9 place-items-center rounded-lg text-white shadow-card"
+        style={{ backgroundImage: TONE_GRAD[tone] }}
+      >
+        <Icon size={16} />
+      </span>
+      <span className="text-[10.5px] font-bold text-ink">{label}</span>
+    </button>
+  )
+}
+
 const PRESETS = [60, 90, 120, 150, 180]
 
 function RestInput({ value, onChange }) {
@@ -257,14 +250,14 @@ function RestInput({ value, onChange }) {
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
-        className="mono h-9 w-full px-2 text-center text-[14.5px] tabnums"
+        className="mono h-10 w-full px-2 text-center text-[15px] font-bold tabnums"
       />
       <div className="mt-1.5 flex flex-wrap gap-1">
         {PRESETS.map((p) => (
           <button
             key={p}
             onClick={() => onChange(p)}
-            className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold ${
+            className={`rounded-full border px-2 py-0.5 text-[9px] font-bold ${
               value === p ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
             }`}
           >

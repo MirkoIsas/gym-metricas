@@ -473,11 +473,20 @@ export function dayBlocks(day, custom = [], order = null, removed = []) {
   return ordered
 }
 
-// Catalogo de ejercicios para el "swap" (nombre + grupo), unico por nombre.
-export function exerciseCatalog(days = DAYS) {
-  const map = new Map()
-  for (const e of allEntries(days)) {
-    if (!map.has(e.name)) map.set(e.name, { name: e.name, muscle: e.muscle })
+// Colores disponibles para bloques de entrenamiento definidos por el usuario.
+export const BLOCK_TONES = ['brand', 'cool', 'warm', 'success']
+
+// Agrupa los bloques (ejercicios) de un dia por "bloque de entrenamiento"
+// definido por el usuario (p.ej. separar abdominales de antebrazo). Los
+// ejercicios sin bloque asignado quedan en el grupo "General" (block: null),
+// que se muestra primero para no alterar el orden por defecto.
+export function groupBlocks(items, blockDefs = [], blockOfMap = {}) {
+  const byId = new Map(blockDefs.map((b) => [b.id, { block: b, items: [] }]))
+  const general = { block: null, items: [] }
+  for (const it of items) {
+    const bId = blockOfMap[it.id]
+    const target = bId ? byId.get(bId) : null
+    ;(target || general).items.push(it)
   }
-  return Array.from(map.values())
+  return [general, ...blockDefs.map((b) => byId.get(b.id))].filter((g) => g.block || g.items.length)
 }

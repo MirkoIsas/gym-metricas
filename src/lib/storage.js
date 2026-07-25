@@ -4,17 +4,19 @@
 // ============================================================
 
 export const STORAGE_KEY = 'gym-metricas:v2'
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 export const defaultState = () => ({
   version: SCHEMA_VERSION,
   logs: {}, // { 'YYYY-MM-DD': { dayId, status, notes, sets: { entryId: [{weight,reps,rpe}] } } }
-  measurements: [], // [{ id, date, weight, bodyFat, neck, shoulders, chest, waist, hips, biceps, quads, calves }]
-  goals: { targetWeight: '' },
+  measurements: [], // [{ id, date, weight, bodyFat, neck, shoulders, chest, waist, hips, biceps, quads, calves, forearm }]
+  goals: { targetWeight: '', height: '' },
   swaps: {}, // { entryId: { name } }  (el grupo muscular se conserva)
   customExercises: {}, // { dayId: [{ id, name, muscle, series, reps, size, custom:true }] }
   order: {}, // { dayId: [blockId, ...] }  orden personalizado de ejercicios
   removed: {}, // { dayId: [blockId, ...] }  ejercicios fijos ocultados por el usuario
+  blocks: {}, // { dayId: [{ id, name, tone }] }  bloques de entrenamiento creados por el usuario
+  blockOf: {}, // { dayId: { exerciseId: blockId } }  a qué bloque pertenece cada ejercicio
   routine: null, // null = rutina default, o { name, days, weekdayMap }
   settings: { restBig: 150, restSmall: 90, theme: 'auto' },
 })
@@ -57,6 +59,8 @@ export function migrate(data) {
         : base.customExercises,
     order: data.order && typeof data.order === 'object' ? data.order : base.order,
     removed: data.removed && typeof data.removed === 'object' ? data.removed : base.removed,
+    blocks: data.blocks && typeof data.blocks === 'object' ? data.blocks : base.blocks,
+    blockOf: data.blockOf && typeof data.blockOf === 'object' ? data.blockOf : base.blockOf,
     routine: data.routine || null,
     settings: { ...base.settings, ...(data.settings || {}) },
   }
@@ -77,6 +81,8 @@ export function buildBackup(state) {
       customExercises: state.customExercises,
       order: state.order,
       removed: state.removed,
+      blocks: state.blocks,
+      blockOf: state.blockOf,
       routine: state.routine,
       settings: state.settings,
     },

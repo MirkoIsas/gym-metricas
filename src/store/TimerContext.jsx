@@ -134,30 +134,35 @@ function TimerBar({ left, duration, running, label, onToggle, onAdd, onStop }) {
   return (
     <div
       className="fixed inset-x-0 z-40 flex justify-center px-3"
-      style={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
+      style={{ bottom: 'calc(72px + env(safe-area-inset-bottom))' }}
     >
-      <div className="w-full max-w-app overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-        <div className="h-0.5 w-full bg-line-soft">
+      <div className="animate-pop w-full max-w-app overflow-hidden rounded-2xl border border-line bg-surface shadow-glow">
+        <div className="h-1 w-full bg-line-soft">
           <div
-            className="h-full bg-accent transition-[width] duration-300 ease-linear"
-            style={{ width: `${Math.min(100, pct)}%` }}
+            className="h-full transition-[width] duration-300 ease-linear"
+            style={{
+              width: `${Math.min(100, pct)}%`,
+              backgroundImage: done
+                ? 'linear-gradient(90deg, var(--grad-success-1), var(--grad-success-2))'
+                : 'linear-gradient(90deg, var(--grad-1), var(--grad-2), var(--grad-3))',
+            }}
           />
         </div>
-        <div className="flex items-center gap-2 px-2.5 py-2">
+        <div className="flex items-center gap-2.5 px-3 py-2.5">
           <span
-            className={`mono tabnums text-[18px] font-medium leading-none ${
-              done ? 'text-accent' : 'text-ink'
+            className={`mono tabnums text-[19px] font-extrabold leading-none ${
+              done ? 'text-success' : 'text-ink'
             }`}
           >
             {done ? '¡Listo!' : mmss(left)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] text-muted">{label || 'Descanso'}</p>
+            <p className="truncate text-[11px] font-medium text-muted">{label || 'Descanso'}</p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={onAdd}
-              className="flex items-center gap-0.5 rounded-md border border-line px-1.5 py-1 text-[10px] font-semibold text-muted active:scale-95"
+              className="flex items-center gap-0.5 rounded-lg border border-line px-2 py-1.5 text-[10px] font-bold text-muted active:scale-95"
               aria-label="Sumar 30 segundos"
             >
               <Plus size={11} />
@@ -166,18 +171,19 @@ function TimerBar({ left, duration, running, label, onToggle, onAdd, onStop }) {
             {!done && (
               <button
                 onClick={onToggle}
-                className="grid h-8 w-8 place-items-center rounded-md border border-line text-ink active:scale-95"
+                className="grid h-9 w-9 place-items-center rounded-xl text-white shadow-card active:scale-95"
+                style={{ backgroundImage: 'linear-gradient(135deg, var(--grad-1), var(--grad-2))' }}
                 aria-label={running ? 'Pausar' : 'Reanudar'}
               >
-                {running ? <Pause size={14} /> : <Play size={14} />}
+                {running ? <Pause size={15} /> : <Play size={15} />}
               </button>
             )}
             <button
               onClick={onStop}
-              className="grid h-8 w-8 place-items-center rounded-md bg-ink text-paper active:scale-95"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted active:scale-95"
               aria-label="Cerrar temporizador"
             >
-              <X size={14} />
+              <X size={15} />
             </button>
           </div>
         </div>

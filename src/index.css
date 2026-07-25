@@ -3,51 +3,114 @@
 @tailwind utilities;
 
 /* ============================================================
-   Paleta original de rutina-v2.html — IBM Plex + tokens --paper
+   Sistema de diseño "Aurora" — paleta vibrante multi-color con
+   gradientes, pensada para legibilidad alta (texto siempre en
+   tonos neutros de alto contraste; el color vive en acentos,
+   headers, chips e ilustraciones).
    El tema "auto" sigue prefers-color-scheme; se puede forzar
    con data-theme="light" | "dark" en <html>.
    ============================================================ */
 :root {
-  --paper: #f4f3f0;
+  --paper: #f6f3ff;
   --surface: #ffffff;
-  --ink: #17181b;
-  --muted: #71727a;
-  --faint: #a2a3aa;
-  --line: #e7e5e0;
-  --line-soft: #eeede9;
-  --accent: #355c7d;
-  --accent-soft: rgba(53, 92, 125, 0.1);
-  --shadow: 0 1px 2px rgba(20, 20, 25, 0.04), 0 8px 24px -16px rgba(20, 20, 25, 0.12);
+  --surface-2: #fbf9ff;
+  --ink: #191534;
+  --muted: #5f5a7d;
+  --faint: #938db3;
+  --line: #e6def8;
+  --line-soft: #efe9fb;
+
+  --accent: #7c3aed;
+  --accent-2: #ec4899;
+  --accent-3: #f59e0b;
+  --accent-soft: rgba(124, 58, 237, 0.12);
+  --success: #0d9488;
+  --success-soft: rgba(13, 148, 136, 0.12);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.1);
+
+  --grad-1: #7c3aed;
+  --grad-2: #ec4899;
+  --grad-3: #f97316;
+  --grad-cool-1: #4f46e5;
+  --grad-cool-2: #06b6d4;
+  --grad-warm-1: #f59e0b;
+  --grad-warm-2: #ef4444;
+  --grad-success-1: #059669;
+  --grad-success-2: #14b8a6;
+
+  --shadow: 0 1px 2px rgba(41, 20, 90, 0.04), 0 12px 28px -14px rgba(76, 29, 149, 0.22);
+  --shadow-glow: 0 12px 32px -10px rgba(124, 58, 237, 0.35);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0e0f12;
-    --surface: #16171b;
-    --ink: #ecedef;
-    --muted: #92939b;
-    --faint: #62636b;
-    --line: #26272d;
-    --line-soft: #1e1f24;
-    --accent: #7fa8c6;
-    --accent-soft: rgba(127, 168, 198, 0.12);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -16px rgba(0, 0, 0, 0.6);
+    --paper: #0c0a19;
+    --surface: #17142b;
+    --surface-2: #1c1834;
+    --ink: #f2eefc;
+    --muted: #b1a9d4;
+    --faint: #6f6892;
+    --line: #2c2650;
+    --line-soft: #221d40;
+
+    --accent: #a78bfa;
+    --accent-2: #f472b6;
+    --accent-3: #fbbf24;
+    --accent-soft: rgba(167, 139, 250, 0.18);
+    --success: #2dd4bf;
+    --success-soft: rgba(45, 212, 191, 0.16);
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.14);
+
+    --grad-1: #a78bfa;
+    --grad-2: #f472b6;
+    --grad-3: #fb923c;
+    --grad-cool-1: #818cf8;
+    --grad-cool-2: #22d3ee;
+    --grad-warm-1: #fbbf24;
+    --grad-warm-2: #fb7185;
+    --grad-success-1: #2dd4bf;
+    --grad-success-2: #34d399;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -14px rgba(0, 0, 0, 0.65);
+    --shadow-glow: 0 12px 36px -8px rgba(167, 139, 250, 0.35);
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #0e0f12;
-  --surface: #16171b;
-  --ink: #ecedef;
-  --muted: #92939b;
-  --faint: #62636b;
-  --line: #26272d;
-  --line-soft: #1e1f24;
-  --accent: #7fa8c6;
-  --accent-soft: rgba(127, 168, 198, 0.12);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -16px rgba(0, 0, 0, 0.6);
+  --paper: #0c0a19;
+  --surface: #17142b;
+  --surface-2: #1c1834;
+  --ink: #f2eefc;
+  --muted: #b1a9d4;
+  --faint: #6f6892;
+  --line: #2c2650;
+  --line-soft: #221d40;
+
+  --accent: #a78bfa;
+  --accent-2: #f472b6;
+  --accent-3: #fbbf24;
+  --accent-soft: rgba(167, 139, 250, 0.18);
+  --success: #2dd4bf;
+  --success-soft: rgba(45, 212, 191, 0.16);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+
+  --grad-1: #a78bfa;
+  --grad-2: #f472b6;
+  --grad-3: #fb923c;
+  --grad-cool-1: #818cf8;
+  --grad-cool-2: #22d3ee;
+  --grad-warm-1: #fbbf24;
+  --grad-warm-2: #fb7185;
+  --grad-success-1: #2dd4bf;
+  --grad-success-2: #34d399;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -14px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 12px 36px -8px rgba(167, 139, 250, 0.35);
   color-scheme: dark;
 }
 
@@ -61,13 +124,16 @@
   body {
     margin: 0;
     background: var(--paper);
+    background-image: radial-gradient(circle at 12% -6%, color-mix(in srgb, var(--grad-1) 16%, transparent), transparent 40%),
+      radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--grad-2) 14%, transparent), transparent 38%);
+    background-attachment: fixed;
     color: var(--ink);
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 16px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
   }
   input,
   select,
@@ -84,16 +150,18 @@
   textarea {
     -webkit-appearance: none;
     appearance: none;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
     color: var(--ink);
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   input:focus,
   select:focus,
   textarea:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
   /* Oculta flechas spinner en number */
   input[type='number']::-webkit-outer-spin-button,
@@ -122,31 +190,77 @@
   .safe-top {
     padding-top: env(safe-area-inset-top);
   }
+  .text-gradient {
+    background-image: linear-gradient(120deg, var(--grad-1), var(--grad-2) 60%, var(--grad-3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 @layer components {
   /* Sin fill-mode "forwards/both": un fill persistente sobre `transform`
      convertiria este elemento en containing block permanente de sus
-     descendientes `position: fixed` (p.ej. el SwapModal), rompiendo su
+     descendientes `position: fixed` (p.ej. los modales), rompiendo su
      posicionamiento respecto al viewport. */
   .animate-fade {
     animation: fade 0.35s ease;
   }
+  .animate-pop {
+    animation: pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
   /* Barras translucidas con blur (Tailwind no genera alfa sobre var()). */
   .bar-blur {
-    background: color-mix(in srgb, var(--paper) 85%, transparent);
-    -webkit-backdrop-filter: saturate(150%) blur(14px);
-    backdrop-filter: saturate(150%) blur(14px);
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
   }
-  /* Texto/borde sobre superficies oscuras (--ink). */
+  .surface-blur {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+  }
+  /* Texto/borde sobre superficies de gradiente oscuro. */
   .on-ink-soft {
-    color: color-mix(in srgb, var(--paper) 66%, transparent);
+    color: color-mix(in srgb, white 72%, transparent);
   }
   .on-ink {
-    color: color-mix(in srgb, var(--paper) 88%, transparent);
+    color: color-mix(in srgb, white 92%, transparent);
   }
   .border-on-ink {
-    border-color: color-mix(in srgb, var(--paper) 22%, transparent);
+    color: color-mix(in srgb, white 28%, transparent);
+    border-color: color-mix(in srgb, white 28%, transparent);
+  }
+
+  .grad-brand {
+    background-image: linear-gradient(135deg, var(--grad-1), var(--grad-2) 62%, var(--grad-3));
+  }
+  .grad-cool {
+    background-image: linear-gradient(135deg, var(--grad-cool-1), var(--grad-cool-2));
+  }
+  .grad-warm {
+    background-image: linear-gradient(135deg, var(--grad-warm-1), var(--grad-warm-2));
+  }
+  .grad-success {
+    background-image: linear-gradient(135deg, var(--grad-success-1), var(--grad-success-2));
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .btn-primary {
+    background-image: linear-gradient(120deg, var(--grad-1), var(--grad-2));
+    color: white;
+    font-weight: 700;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .chip-glow {
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 }
 
@@ -161,8 +275,20 @@
   }
 }
 
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade {
+  .animate-fade,
+  .animate-pop {
     animation: none;
   }
 }

@@ -101,15 +101,19 @@ function reducer(state, action) {
       return { ...state, settings: { ...state.settings, ...action.patch } }
     }
     case 'ADD_CUSTOM_EXERCISE': {
-      const { dayId, exercise } = action
+      const { dayId, exercise, blockId } = action
       const id = `cu_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`
       const ex = { id, custom: true, kind: 'single', ...exercise }
       const list = [...(state.customExercises[dayId] || []), ex]
       const order = state.order[dayId] ? [...state.order[dayId], id] : state.order[dayId]
+      const blockOf = blockId
+        ? { ...state.blockOf, [dayId]: { ...(state.blockOf[dayId] || {}), [id]: blockId } }
+        : state.blockOf
       return {
         ...state,
         customExercises: { ...state.customExercises, [dayId]: list },
         order: order ? { ...state.order, [dayId]: order } : state.order,
+        blockOf,
       }
     }
     case 'DELETE_EXERCISE': {
@@ -117,19 +121,51 @@ function reducer(state, action) {
       const order = state.order[dayId]
         ? { ...state.order, [dayId]: state.order[dayId].filter((x) => x !== id) }
         : state.order
+      const assign = { ...(state.blockOf[dayId] || {}) }
+      delete assign[id]
+      const blockOf = { ...state.blockOf, [dayId]: assign }
       if (isCustom) {
         const list = (state.customExercises[dayId] || []).filter((e) => e.id !== id)
-        return { ...state, customExercises: { ...state.customExercises, [dayId]: list }, order }
+        return { ...state, customExercises: { ...state.customExercises, [dayId]: list }, order, blockOf }
       }
       const already = state.removed[dayId] || []
       if (already.includes(id)) return state
-      return { ...state, removed: { ...state.removed, [dayId]: [...already, id] }, order }
+      return { ...state, removed: { ...state.removed, [dayId]: [...already, id] }, order, blockOf }
     }
     case 'RESTORE_REMOVED_EXERCISES': {
       return { ...state, removed: {} }
     }
     case 'SET_ORDER': {
       return { ...state, order: { ...state.order, [action.dayId]: action.ids } }
+    }
+    case 'ADD_BLOCK': {
+      const { dayId, block } = action
+      const id = `blk_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`
+      const list = [...(state.blocks[dayId] || []), { id, ...block }]
+      return { ...state, blocks: { ...state.blocks, [dayId]: list } }
+    }
+    case 'RENAME_BLOCK': {
+      const { dayId, id, patch } = action
+      const list = (state.blocks[dayId] || []).map((b) => (b.id === id ? { ...b, ...patch } : b))
+      return { ...state, blocks: { ...state.blocks, [dayId]: list } }
+    }
+    case 'DELETE_BLOCK': {
+      const { dayId, id } = action
+      const list = (state.blocks[dayId] || []).filter((b) => b.id !== id)
+      const assign = { ...(state.blockOf[dayId] || {}) }
+      for (const k of Object.keys(assign)) if (assign[k] === id) delete assign[k]
+      return {
+        ...state,
+        blocks: { ...state.blocks, [dayId]: list },
+        blockOf: { ...state.blockOf, [dayId]: assign },
+      }
+    }
+    case 'SET_BLOCK_OF': {
+      const { dayId, entryId, blockId } = action
+      const assign = { ...(state.blockOf[dayId] || {}) }
+      if (blockId) assign[entryId] = blockId
+      else delete assign[entryId]
+      return { ...state, blockOf: { ...state.blockOf, [dayId]: assign } }
     }
     case 'SET_ROUTINE': {
       return {
@@ -139,6 +175,8 @@ function reducer(state, action) {
         order: {},
         removed: {},
         swaps: {},
+        blocks: {},
+        blockOf: {},
       }
     }
     case 'RESET_ROUTINE': {
@@ -149,6 +187,8 @@ function reducer(state, action) {
         order: {},
         removed: {},
         swaps: {},
+        blocks: {},
+        blockOf: {},
       }
     }
     case 'IMPORT_DATA': {

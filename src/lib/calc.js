@@ -101,6 +101,32 @@ export function doneSets(sets = []) {
 export const round1 = (n) => Math.round(n * 10) / 10
 export const round0 = (n) => Math.round(n)
 
+// ---------- Antropometria ----------
+
+/** IMC = peso(kg) / altura(m)^2. Devuelve null si faltan datos válidos. */
+export function bmi(weightKg, heightCm) {
+  const w = parseFloat(weightKg)
+  const h = parseFloat(heightCm)
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null
+  return w / (h / 100) ** 2
+}
+
+/** Masa magra estimada = peso × (1 − %grasa/100). */
+export function leanMass(weightKg, bodyFatPct) {
+  const w = parseFloat(weightKg)
+  const f = parseFloat(bodyFatPct)
+  if (!Number.isFinite(w) || !Number.isFinite(f) || w <= 0) return null
+  return w * (1 - f / 100)
+}
+
+/** Ratio cintura/cadera. */
+export function whr(waistCm, hipsCm) {
+  const w = parseFloat(waistCm)
+  const h = parseFloat(hipsCm)
+  if (!Number.isFinite(w) || !Number.isFinite(h) || h <= 0) return null
+  return w / h
+}
+
 /** Formatea numeros grandes de volumen (kg). */
 export function fmtVolume(n) {
   if (n >= 1000) return `${round1(n / 1000)}k`

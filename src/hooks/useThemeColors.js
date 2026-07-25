@@ -1,6 +1,19 @@
 import { useEffect, useState } from 'react'
 
-const VARS = ['--paper', '--surface', '--ink', '--muted', '--faint', '--line', '--line-soft', '--accent']
+const VARS = [
+  '--paper',
+  '--surface',
+  '--ink',
+  '--muted',
+  '--faint',
+  '--line',
+  '--line-soft',
+  '--accent',
+  '--accent-2',
+  '--accent-3',
+  '--success',
+  '--danger',
+]
 
 function readColors() {
   if (typeof window === 'undefined') return {}

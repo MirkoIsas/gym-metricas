@@ -120,6 +120,61 @@ export function bodyweightSeries(measurements) {
     .sort((a, b) => (a.date < b.date ? -1 : 1))
 }
 
+/** Serie temporal genérica de cualquier campo numérico de las mediciones. */
+export function fieldSeries(measurements, key) {
+  return measurements
+    .filter((m) => Number.isFinite(parseFloat(m[key])))
+    .map((m) => ({ date: m.date, label: prettyDate(m.date), value: parseFloat(m[key]) }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1))
+}
+
+/** Resumen de tendencia para un campo: último valor y cambios vs. anterior/inicio. */
+export function fieldTrend(measurements, key) {
+  const series = fieldSeries(measurements, key)
+  if (!series.length) return null
+  const last = series[series.length - 1]
+  const prev = series.length > 1 ? series[series.length - 2] : null
+  const first = series[0]
+  return {
+    series,
+    last: last.value,
+    lastDate: last.date,
+    deltaPrev: prev ? Math.round((last.value - prev.value) * 10) / 10 : null,
+    deltaTotal: series.length > 1 ? Math.round((last.value - first.value) * 10) / 10 : null,
+    points: series.length,
+  }
+}
+
+/** Categoría de IMC (referencia general OMS). */
+export function bmiCategory(value) {
+  if (value == null) return null
+  if (value < 18.5) return { label: 'Bajo peso', tone: 'warm', pct: (value / 18.5) * 25 }
+  if (value < 25) return { label: 'Normal', tone: 'success', pct: 25 + ((value - 18.5) / 6.5) * 25 }
+  if (value < 30) return { label: 'Sobrepeso', tone: 'warm', pct: 50 + ((value - 25) / 5) * 25 }
+  return { label: 'Obesidad', tone: 'danger', pct: Math.min(100, 75 + ((value - 30) / 10) * 25) }
+}
+
+/** Categoría de ratio cintura/cadera (referencia general, no diferencia sexo). */
+export function whrCategory(ratio) {
+  if (ratio == null) return null
+  if (ratio < 0.85) return { label: 'Bajo riesgo', tone: 'success' }
+  if (ratio < 0.95) return { label: 'Riesgo moderado', tone: 'warm' }
+  return { label: 'Riesgo alto', tone: 'danger' }
+}
+
+/** Racha de semanas consecutivas (desde la actual hacia atrás) con al menos una medición. */
+export function measurementStreakWeeks(measurements) {
+  if (!measurements.length) return 0
+  const weeks = new Set(measurements.map((m) => weekStart(m.date)))
+  let streak = 0
+  let cursor = weekStart(todayISO())
+  while (weeks.has(cursor)) {
+    streak += 1
+    cursor = addDays(cursor, -7)
+  }
+  return streak
+}
+
 /**
  * Analisis predictivo: regresion sobre el peso de las ultimas 4 semanas
  * para proyectar cuando se alcanza `target`.
@@ -172,11 +227,12 @@ const RADAR_AXES = [
   { key: 'shoulders', label: 'Hombros', zone: 'sup' },
   { key: 'chest', label: 'Pecho', zone: 'sup' },
   { key: 'biceps', label: 'Bíceps', zone: 'sup' },
+  { key: 'forearm', label: 'Antebrazo', zone: 'sup' },
   { key: 'neck', label: 'Cuello', zone: 'sup' },
   { key: 'waist', label: 'Cintura', zone: 'inf' },
   { key: 'hips', label: 'Cadera', zone: 'inf' },
-  { key: 'quads', label: 'Cuádriceps', zone: 'inf' },
-  { key: 'calves', label: 'Gemelos', zone: 'inf' },
+  { key: 'quads', label: 'Muslo', zone: 'inf' },
+  { key: 'calves', label: 'Pantorrilla', zone: 'inf' },
 ]
 
 export function radarData(measurements) {
@@ -272,19 +328,19 @@ export function progressiveOverload(logs, days) {
 
 /** Color estable por grupo muscular (para pie/leyendas). */
 export const MUSCLE_COLORS = {
-  hombros: '#355C7D',
-  espalda: '#5C7D9A',
-  pecho: '#6B8E9E',
-  biceps: '#8AA9BD',
-  triceps: '#A7C0CF',
-  antebrazo: '#C2D4DD',
-  cuadriceps: '#4A6E8A',
-  femoral: '#7A9CB0',
-  gluteo: '#9DB8C7',
-  gemelos: '#B6CAD5',
-  core: '#2E4B63',
+  hombros: '#f97316',
+  espalda: '#6366f1',
+  pecho: '#ec4899',
+  biceps: '#8b5cf6',
+  triceps: '#a855f7',
+  antebrazo: '#d946ef',
+  cuadriceps: '#06b6d4',
+  femoral: '#0ea5e9',
+  gluteo: '#14b8a6',
+  gemelos: '#22c55e',
+  core: '#eab308',
 }
 
-export const muscleColor = (key) => MUSCLE_COLORS[key] || '#8AA9BD'
+export const muscleColor = (key) => MUSCLE_COLORS[key] || '#8b5cf6'
 
 export { isoKey, parseISO }
